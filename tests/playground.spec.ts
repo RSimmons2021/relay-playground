@@ -1,0 +1,64 @@
+import { test, expect } from '@playwright/test'
+import AxeBuilder from '@axe-core/playwright'
+
+test.beforeEach(async ({ page }) => {
+  await page.goto('/')
+  await expect(page.getByRole('heading', { name: 'Stream playground' })).toBeVisible()
+})
+
+test('keyboard transport and dialog return focus', async ({ page }) => {
+  await page.getByRole('button', { name: 'Replay' }).click()
+  await page.getByRole('button', { name: 'Pause' }).click()
+  await page.getByRole('button', { name: 'Back to start' }).click()
+  const timeline = page.getByRole('slider')
+  await timeline.press('ArrowRight')
+  await expect(timeline).toHaveValue('500')
+  const speed = page.getByRole('combobox')
+  await speed.press('Enter')
+  await page.getByRole('option', { name: '2×' }).click()
+  await expect(speed).toHaveText('2×')
+  const guide = page.getByRole('button', { name: 'How it works' })
+  await guide.press('Enter')
+  await expect(page.getByRole('dialog')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(guide).toBeFocused()
+})
+
+for (const width of [320, 390, 820, 1440]) {
+  test('fits the viewport at ' + width, async ({ page }) => {
+    await page.setViewportSize({ width, height: 850 })
+    await page.evaluate(() => document.fonts.ready)
+    for (const name of ['Safe reply', 'Policy violation', 'Timeout']) {
+      await page.getByRole('button', { name, exact: true }).click()
+      await page.getByRole('slider').press('End')
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
+    }
+  })
+}
+test('axe WCAG A and AA in both themes', async ({ page }) => {
+  for (const theme of ['light', 'dark']) {
+    if (theme === 'dark') await page.getByRole('button', { name: 'Use dark theme' }).click()
+    const { violations } = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+      .analyze()
+    expect.soft(violations.map((v) => [v.id, v.nodes.map((n) => [n.target, n.failureSummary])])).toEqual([])
+  }
+})
+
+test('shared links open the selected case and support browser history', async ({ page }) => {
+  await page.goto('/#timeout')
+  await expect(page.getByText('Reply interrupted')).toBeVisible()
+  await page.getByRole('button', { name: 'Policy violation' }).click()
+  await expect(page).toHaveURL(/#flagged$/)
+  await page.goBack()
+  await expect(page.getByText('Reply interrupted')).toBeVisible()
+})
+
+test('automatic playback reaches a complete reply without scrubbing', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.reload()
+  await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible()
+  await expect(page.getByRole('log')).toContainText('eligible for a refund.', { timeout: 5500 })
+  await expect(page.getByText('Completed', { exact: true })).toBeVisible({ timeout: 13500 })
+  await expect(page.getByRole('log')).toContainText('business days.')
+})

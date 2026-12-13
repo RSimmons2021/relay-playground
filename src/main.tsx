@@ -1,0 +1,134 @@
+import { StrictMode, useEffect, useState } from 'react'
+import { createRoot } from 'react-dom/client'
+import * as Dialog from '@radix-ui/react-dialog'
+import { ArrowUpRight, BookOpen, FlaskConical, Moon, Sun, X } from 'lucide-react'
+import { Player, Picker } from './Player'
+import { Conversation, Inspector } from './Details'
+import { usePlayback } from './usePlayback'
+import './style.css'
+
+const repo = 'https://github.com/RSimmons2021/relay-playground'
+function Guide({ pause }: { pause: () => void }) {
+  return (
+    <Dialog.Root
+      onOpenChange={(open) => {
+        if (open) pause()
+      }}
+    >
+      <Dialog.Trigger className="guide">
+        <BookOpen size={16} />
+        How it works
+      </Dialog.Trigger>
+      <Dialog.Portal>
+        <Dialog.Overlay className="shade" />
+        <Dialog.Content className="modal">
+          <Dialog.Close aria-label="Close guide">
+            <X size={18} />
+          </Dialog.Close>
+          <Dialog.Title>How Relay works</Dialog.Title>
+          <Dialog.Description>
+            Follow a simulated support reply from the model to the customer. No API key, real customer data or
+            live AI calls.
+          </Dialog.Description>
+          <h3>Watch the handoff</h3>
+          <p>
+            Incoming chunks collect on the violet side. A passing check releases a batch on the mint side. The
+            waves illustrate flow, not volume or measured latency.
+          </p>
+          <h3>Compare the endings</h3>
+          <p>
+            A policy violation withholds the flagged batch. A timeout leaves the last checked sentence intact.
+            Retry starts a fresh safe reply. The demo compresses a 60-second timeout.
+          </p>
+          <h3>Inspect a moment</h3>
+          <p>
+            Choose an event or drag the playhead. Use the arrow keys on the timeline for half-second steps.
+            Press Space outside the controls to play or pause.
+          </p>
+          <a href={repo + '/blob/main/docs/design.md'} target="_blank" rel="noreferrer">
+            Read the design notes <ArrowUpRight size={15} />
+          </a>
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
+  )
+}
+
+function App() {
+  const pb = usePlayback()
+  const [dark, setDark] = useState(false)
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', dark)
+  }, [dark])
+  useEffect(() => {
+    function key(e: KeyboardEvent) {
+      if (e.code === 'Space' && !e.repeat && e.target === document.body) {
+        e.preventDefault()
+        pb.send({ type: 'toggle' })
+      }
+    }
+    window.addEventListener('keydown', key)
+    return () => window.removeEventListener('keydown', key)
+  }, [pb.send])
+  return (
+    <>
+      <header className="mast">
+        <div className="wrap flex items-center justify-between">
+          <div className="brand">
+            <img src="/relay.svg" alt="" />
+            Relay
+          </div>
+          <nav className="flex items-center">
+            <Guide pause={() => pb.send({ type: 'pause' })} />
+            <a className="github" href={repo} target="_blank" rel="noreferrer">
+              GitHub
+              <ArrowUpRight size={15} />
+            </a>
+            <button
+              className="theme"
+              onClick={() => setDark(!dark)}
+              aria-label={dark ? 'Use light theme' : 'Use dark theme'}
+            >
+              {dark ? <Sun size={18} /> : <Moon size={18} />}
+            </button>
+          </nav>
+        </div>
+      </header>
+      <main className="wrap">
+        <div className="intro">
+          <div>
+            <h1>Stream playground</h1>
+            <p>See how policy checks shape a streaming AI reply.</p>
+          </div>
+          <Picker {...pb} />
+        </div>
+        <Player {...pb} />
+        <div className="panels">
+          <Conversation {...pb} />
+          <Inspector {...pb} />
+        </div>
+        <footer>
+          <span>
+            <FlaskConical size={14} />
+            Simulated data
+          </span>
+          <span>
+            Independent study of the{' '}
+            <a
+              href="https://github.com/whitecircle/whitecircle-python/blob/main/docs/streaming.md"
+              target="_blank"
+              rel="noreferrer"
+            >
+              White Circle SDK <ArrowUpRight size={13} />
+            </a>
+          </span>
+        </footer>
+      </main>
+    </>
+  )
+}
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <App />
+  </StrictMode>,
+)
