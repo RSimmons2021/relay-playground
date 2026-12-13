@@ -4,29 +4,49 @@
   font-display: swap;
 }
 .inspector {
-  --ink: #ffd166;
-  --muted: #dfaa50;
-  --accent: #ffe6a8;
-  --line: #ffb30038;
-  --raised: #ffb30020;
-  --card: #090600;
+  --ink: #30247a;
+  --muted: #554c85;
+  --accent: #3320cb;
+  --line: #4a3c972d;
+  --raised: #7062ed18;
+  --card: #fafaff;
+  --phosphor: #4532a3;
+  --screen: #f6f6ff;
+  --edge: #e4e6fb;
+  --bezel: #f6f7ff;
+  --shade: #37317a20;
+  --scan: #4139940e;
+  --glow: #6447fa38;
   position: relative;
   font:
     18px/1.1 VT323,
     Mono,
     monospace;
-  color: #ffb300;
-  text-shadow:
-    0 0 2px #ffb30080,
-    0 0 8px #ffb30066;
-  background: radial-gradient(ellipse, #231500 0%, #050300 91%);
-  border: 5px solid #24221f;
+  color: var(--phosphor);
+  text-shadow: 0 0 5px var(--glow);
+  background: radial-gradient(ellipse, var(--screen), var(--edge) 91%);
+  border: 5px solid var(--bezel);
   box-shadow:
-    inset 0 0 40px #000b,
-    0 0 0 1px #090909,
-    0 1px 0 2px #fff5,
-    0 12px 28px -14px #180f05a1;
+    inset 0 0 26px var(--shade),
+    0 0 0 1px var(--line),
+    0 1px 0 2px #fff2,
+    0 12px 28px -14px var(--shade);
   border-radius: 21px;
+}
+.dark .inspector {
+  --ink: #bcfff3;
+  --muted: #94d3e1;
+  --accent: #edfffd;
+  --line: #72edd63b;
+  --raised: #74e9ff1c;
+  --card: #0c1422;
+  --phosphor: #7af3e3;
+  --screen: #122d3a;
+  --edge: #0a0f20;
+  --bezel: #21263d;
+  --shade: #02051480;
+  --scan: #03061938;
+  --glow: #52ddff66;
 }
 .inspector:after,
 .inspector:before {
@@ -38,8 +58,9 @@
 }
 .inspector:after {
   background:
-    linear-gradient(transparent 50%, #0003 50%), linear-gradient(90deg, #ff00000f, #00ff0005, #0000ff0f),
-    radial-gradient(ellipse, transparent 64%, #0005);
+    linear-gradient(transparent 50%, var(--scan) 50%),
+    linear-gradient(90deg, #ff00000f, #00ff0005, #0000ff0f),
+    radial-gradient(ellipse, transparent 64%, var(--shade));
   background-size:
     100% 4px,
     6px 100%,
@@ -71,7 +92,7 @@
   font-size: 16px;
 }
 .inspector [data-kind='Flagged'] {
-  color: #ff816c;
+  color: var(--bad);
 }
 .inspector .policy + .policy,
 .inspector .summary {
@@ -92,7 +113,7 @@
   background: currentColor;
 }
 .inspector .log {
-  scrollbar-color: #88601a transparent;
+  scrollbar-color: var(--muted) transparent;
   scrollbar-width: thin;
 }
 .inspector .log button {

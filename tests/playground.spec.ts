@@ -86,3 +86,14 @@ test('the liquid scene follows a seek and freezes at the same frame on return', 
   await slider.press('ArrowLeft')
   await expect.poll(async () => (await image()) === initial).toBe(true)
 })
+
+test('the monitor surface follows the theme and the stream stays unobstructed', async ({ page }) => {
+  const monitor = page.locator('.inspector')
+  await expect(page.locator('.flutes')).toHaveCount(0)
+  const surface = () => monitor.evaluate((el) => getComputedStyle(el).backgroundImage)
+  const light = await surface()
+  await page.getByRole('button', { name: 'Use dark theme' }).click()
+  await expect.poll(surface, { timeout: 1500 }).not.toBe(light)
+  await page.getByRole('button', { name: 'Use light theme' }).click()
+  await expect.poll(surface).toBe(light)
+})
