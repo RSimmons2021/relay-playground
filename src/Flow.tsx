@@ -1,102 +1,77 @@
 import { useLayoutEffect, useRef } from 'react'
-import { drop } from './liquid'
+import { OrbField } from './liquid'
 import { flowState, travelMs, type Field } from './flowState'
 import type { Playback } from './usePlayback'
 
 const { sin, cos, PI } = Math
 
-function paint(c: CanvasRenderingContext2D, w: number, h: number, field: Field) {
-  const { time: t, verdict, pulses, released } = field
-  const radius = Math.min(0.13 * w, 0.331 * h)
-  const axis = h / 2
-  const inlet = verdict === 'blocked' ? 341 : verdict === 'timeout' ? 26 : 242 + 20 * sin(0.86 * t)
-  const outlet = 177 + 13 * cos(0.9 * t)
-  c.clearRect(0, 0, w, h)
+const violet = [80, 69, 247],
+  sky = [119, 216, 255],
+  rose = [251, 78, 146],
+  orange = [255, 118, 60],
+  gold = [255, 189, 99]
+function paint(surface: OrbField, field: Field, stageHeight: number) {
+  const { time: t, verdict, released, pulses } = field
+  const { width: w, height: h } = surface
+  const y = h / 2
+  const r = Math.min(w * 0.16, stageHeight * 0.4)
+  const incoming = verdict === 'blocked' ? rose : verdict === 'timeout' ? orange : violet
   for (const side of [-1, 1]) {
     const right = side > 0
-    const hue = right ? outlet : inlet
-    const color = (l: number, alpha: number) => `hsla(${hue},96%,${l}%,${alpha})`
-    const origin = w * (0.5 + side * 0.318)
-    const y = axis + radius * 0.07 * sin(t + side)
-    c.save()
-    if (right && !released) c.globalAlpha = 0.18
-    const reach = radius * 1.74
-    c.save()
-    c.translate(origin, axis)
-    c.scale(1, 0.79)
-    const halo = c.createRadialGradient(0, 0, 0, 0, 0, reach)
-    halo.addColorStop(0, color(65, 0.7))
-    halo.addColorStop(1, color(75, 0))
-    c.fillStyle = halo
-    c.fillRect(-reach, -reach, 2 * reach, 2 * reach)
-    c.restore()
-    // Curved filaments connect both reservoirs to the checkpoint.
-    for (let i = 0; i < 24; i++) {
-      const q = i / 23
-      c.beginPath()
-      c.moveTo(w * 0.5, axis)
-      c.bezierCurveTo(
-        w * (0.5 + 0.14 * side),
-        axis + radius * (q - 0.5 + 0.24 * sin(t + q * 3)),
-        origin,
-        y + radius * (0.7 - q),
-        w * (0.5 + 0.52 * side),
-        axis + radius * (q - 0.5) * 2,
-      )
-      c.strokeStyle = i % 3 === 0 ? '#ffffffab' : color(67, 0.28)
-      c.lineWidth = i % 5 === 0 ? 1.4 : 0.6
-      c.stroke()
-    }
-    const phase = t * 1.22 + 1.9 * side
-    drop(c, origin, y, radius, phase, hue, 1.06 + 0.055 * cos(t), true)
-    for (let i = 0; i < 9; i++) {
-      const angle = i * 2.4 + 0.16 * sin(phase + i)
-      const distance = (1.1 + (0.41 * (i % 3)) / 2 + 0.08 * sin(phase + i)) * radius
-      drop(
-        c,
-        origin + cos(angle) * distance,
-        y + sin(angle) * distance * 0.83,
-        radius * (0.035 + 0.014 * (i % 4) ** 2),
-        phase + i,
-        hue + 20 * sin(i),
-      )
-    }
-    c.restore()
-  }
-  // Inbound beads recede into the lens. Only a release creates a moving crest beyond it.
-  for (let i = 0; i < 7; i++) {
-    const p = (i / 7 + t * 0.45) % 1
-    const r = radius * (0.13 + 0.085 * sin(i * 4 + 1)) * sin(PI * p) ** 0.5
-    drop(c, w * (0.22 + 0.28 * p), axis + radius * 0.19 * sin(5 * p + i + t), r, t + i, inlet + 23 * p, 1.29)
-  }
-  if (released) {
-    // A trail of settled droplets remains visible between releases.
-    for (let i = 0; i < 6; i++) {
-      const p = (i + 0.8) / 7
-      drop(
-        c,
-        w * (0.54 + 0.22 * p),
-        axis + radius * 0.2 * sin(p * 6 + i * 0.22),
-        radius * (0.036 + 0.084 * cos(i * 1.3) ** 2),
-        t - i,
-        211 - 42 * p,
+    const x = w * (0.5 + side * 0.319)
+    const phase = t * 0.92 + side * 2
+    const power = right && !released ? 0.19 : 1
+    const core = right ? sky : incoming
+    const halo = right ? gold : sky
+    const edge = right ? [24, 205, 176] : verdict === 'clear' ? rose : gold
+    surface.splat(x, y, r * 1.52, phase * 0.2, 1.08, halo, 0.68 * power, 1)
+    surface.splat(
+      x + r * 0.28 * sin(phase),
+      y + r * 0.19 * cos(phase),
+      r * 0.9,
+      phase * 0.76,
+      1.1,
+      core,
+      1.6 * power,
+      2.4,
+    )
+    surface.splat(
+      x + r * 0.49 * cos(phase),
+      y + r * 0.36 * sin(phase),
+      r * 0.61,
+      -phase,
+      1.15,
+      edge,
+      1.6 * power,
+      2.4,
+    )
+    for (let i = 0; i < 4; i++) {
+      const a = i * 1.7 + phase * 0.4
+      surface.splat(
+        x + r * 1.18 * cos(a),
+        y + r * 0.74 * sin(a),
+        r * (0.08 + 0.023 * i),
+        a,
+        1.1,
+        i % 2 ? core : edge,
+        power * 1.6,
+        3.8,
       )
     }
   }
-  for (const p of pulses) {
-    for (let i = 0; i < 5; i++) {
-      const x = Math.max(0, (p - 0.068 * i) / (1 - 0.068 * i))
-      drop(
-        c,
-        w * (0.5 + 0.32 * x),
-        axis + radius * 0.21 * sin(PI * x) * cos(i * 4 + t),
-        radius * (0.245 - 0.045 * i) * Math.min(1, (1 - x) * 5),
-        t + i,
-        221 - 49 * x,
-        1.25,
-      )
-    }
+  function stream(p: number, side: number, size: number, phase: number) {
+    const x = w * (0.5 + side * 0.316 * p)
+    const cy = y + r * 0.18 * sin(PI * p) * cos(phase)
+    const color = side < 0 ? incoming : sky
+    surface.splat(x, cy, size, 0, 1.24, color, 1.6, 3.8)
+    surface.splat(x - size * 0.58, cy, size * 0.86, 0, 1.25, side < 0 ? rose : [26, 205, 181], 0.65, 2)
   }
+  for (let i = 0; i < 6; i++) {
+    const p = 1 - ((t * 0.42 + i / 6) % 1)
+    stream(p, -1, r * (0.12 + 0.06 * cos(i * 3)) * sin(PI * p) ** 0.5, t + i)
+  }
+  if (released) for (let i = 1; i <= 4; i++) stream(i / 5, 1, r * (0.065 + 0.025 * sin(i * 4)), i * 0.8)
+  for (const p of pulses) stream(p, 1, r * 0.21 * sin(PI * p) ** 0.5, t)
 }
 
 export function Flow({
@@ -122,25 +97,37 @@ export function Flow({
     const ctx = el.getContext('2d')
     if (!ctx) return
     let frame = 0
+    let surface: OrbField
+    let pixels: ImageData
+    let stageHeight = 0
     const draw = (now: number) => {
       const { field, at, rate } = sample.current
       const dt = Math.min(50, Math.max(0, now - at)) * rate
-      paint(ctx, el.clientWidth, el.clientHeight, {
-        ...field,
-        time: field.time + dt / 1000,
-        pulses: field.pulses.map((p) => Math.min(1, p + dt / travelMs)),
-      })
+      if (!surface) return
+      paint(
+        surface,
+        {
+          ...field,
+          time: field.time + dt / 1000,
+          pulses: field.pulses.map((p) => Math.min(1, p + dt / travelMs)),
+        },
+        stageHeight,
+      )
+      surface.resolve(pixels.data)
+      ctx.putImageData(pixels, 0, 0)
     }
     const loop = (now: number) => {
       draw(now)
       frame = requestAnimationFrame(loop)
     }
     const resize = new ResizeObserver(() => {
-      const ratio = Math.min(devicePixelRatio, 2, 2400 / el.clientWidth)
-      el.width = el.clientWidth * ratio
-      el.height = el.clientHeight * ratio
-      ctx.setTransform(ratio, 0, 0, ratio, 0, 0)
-      if (!animate) draw(performance.now())
+      const ratio = Math.min(1, 360 / Math.max(el.clientWidth, el.clientHeight))
+      el.width = Math.max(1, Math.round(el.clientWidth * ratio))
+      el.height = Math.max(1, Math.round(el.clientHeight * ratio))
+      surface = new OrbField(el.width, el.height)
+      pixels = ctx.createImageData(el.width, el.height)
+      stageHeight = el.parentElement!.clientHeight * ratio
+      draw(performance.now())
     })
     resize.observe(el)
     if (animate) frame = requestAnimationFrame(loop)
