@@ -1,0 +1,181 @@
+@font-face {
+  font-family: Geist;
+  src: url('@fontsource-variable/geist/files/geist-latin-wght-normal.woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: Mono;
+  src: url('@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+:root {
+  --paper: #f7f8fa;
+  --ink: #171920;
+  --card: #fff;
+  --muted: #636875;
+  --line: #e3e5eb;
+  --raised: #f0f1f5;
+  --quiet: #f9f9fb;
+  --hover: #e9eaf0;
+  --accent: #5a49ce;
+  --good: #087453;
+  --pass: #e9f8f1;
+  --bad: #b72f45;
+  --fail: #ffeff2;
+  --warn: #92530b;
+  --wait: #fff4df;
+  --night: #10111b;
+  --mint: #63e7cd;
+  --violet: #ad95ff;
+  font-family: Geist, sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+}
+.dark {
+  color-scheme: dark;
+  --paper: #101015;
+  --ink: #f4f4fa;
+  --card: #191a21;
+  --muted: #a8a9b6;
+  --line: #30313d;
+  --raised: #262733;
+  --quiet: #1d1e28;
+  --hover: #30313f;
+  --accent: #bbadff;
+  --good: #83e8bd;
+  --pass: #16382e;
+  --bad: #ff9da8;
+  --fail: #40222c;
+  --warn: #ffd087;
+  --wait: #402f1c;
+}
+button,
+a {
+  cursor: pointer;
+  transition:
+    background 0.16s,
+    color 0.16s,
+    transform 0.16s;
+}
+button:active {
+  transform: scale(0.97);
+}
+button,
+a,
+h2,
+.brand,
+.result,
+.signal,
+.summary,
+footer span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+[role='tabpanel']:focus-visible {
+  outline: 3px solid #8679ff;
+  outline-offset: 3px;
+}
+svg {
+  flex-shrink: 0;
+}
+.wrap {
+  width: min(1120px, 90vw);
+  margin: auto;
+}
+.mast {
+  background: var(--card);
+  border-bottom: 1px solid var(--line);
+}
+.mast .wrap {
+  height: 70px;
+}
+.brand {
+  font-size: 23px;
+  letter-spacing: -1px;
+  font-weight: 665;
+  gap: 10px;
+}
+.brand img {
+  width: 33px;
+}
+.dark .brand img,
+.dark .assistant img {
+  filter: invert(1);
+}
+nav {
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 500;
+  gap: 25px;
+}
+nav a:hover,
+nav button:hover {
+  color: var(--ink);
+}
+.theme {
+  border-left: 1px solid var(--line);
+  padding: 3px 0 3px 22px;
+}
+.intro {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 38px 0 26px;
+  gap: 20px;
+}
+h1 {
+  font-size: clamp(30px, 2.7vw, 39px);
+  line-height: 1.18;
+  font-weight: 600;
+  letter-spacing: -0.05em;
+}
+.intro p {
+  margin-top: 7px;
+  color: var(--muted);
+  font-size: 15px;
+}
+.scenarios {
+  display: flex;
+  padding: 4px;
+  background: var(--raised);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  gap: 2px;
+}
+.scenarios button {
+  height: 35px;
+  border-radius: 8px;
+  font-size: 14px;
+  padding: 0 15px;
+  color: var(--muted);
+  font-weight: 510;
+}
+.scenarios button:hover {
+  background: var(--hover);
+  color: var(--ink);
+}
+.scenarios [aria-pressed='true'] {
+  color: var(--ink);
+  background: var(--card);
+  box-shadow:
+    0 1px 4px #16162e1a,
+    0 0 0 1px #19182b08;
+}
+.scenarios [aria-pressed='true'] svg {
+  color: var(--good);
+}
+.scenarios button:nth-child(2)[aria-pressed='true'] svg {
+  color: var(--bad);
+}
+.scenarios button:last-child[aria-pressed='true'] svg {
+  color: var(--warn);
+}
