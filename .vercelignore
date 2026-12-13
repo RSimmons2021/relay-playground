@@ -1,0 +1,9 @@
+docs
+tests
+.github
+.storybook
+storybook-static
+test-results
+playwright-report
+
+.env*
