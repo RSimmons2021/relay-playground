@@ -1,0 +1,119 @@
+@font-face {
+  font-family: VT323;
+  src: url('/vt323-latin-400-normal.woff2') format('woff2');
+  font-display: swap;
+}
+.inspector {
+  --ink: #ffd166;
+  --muted: #dfaa50;
+  --accent: #ffe6a8;
+  --line: #ffb30038;
+  --raised: #ffb30020;
+  --card: #090600;
+  position: relative;
+  font:
+    18px/1.1 VT323,
+    Mono,
+    monospace;
+  color: #ffb300;
+  text-shadow:
+    0 0 2px #ffb30080,
+    0 0 8px #ffb30066;
+  background: radial-gradient(ellipse, #231500 0%, #050300 91%);
+  border: 5px solid #24221f;
+  box-shadow:
+    inset 0 0 40px #000b,
+    0 0 0 1px #090909,
+    0 1px 0 2px #fff5,
+    0 12px 28px -14px #180f05a1;
+  border-radius: 21px;
+}
+.inspector:after,
+.inspector:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
+  pointer-events: none;
+}
+.inspector:after {
+  background:
+    linear-gradient(transparent 50%, #0003 50%), linear-gradient(90deg, #ff00000f, #00ff0005, #0000ff0f),
+    radial-gradient(ellipse, transparent 64%, #0005);
+  background-size:
+    100% 4px,
+    6px 100%,
+    100% 100%;
+  box-shadow: inset 0 1px 2px #fff4;
+}
+.inspector:before {
+  background: linear-gradient(165deg, #ffffff0f, transparent 35%);
+}
+.inspector .panel-head {
+  height: 46px;
+}
+.inspector button,
+.inspector .policy-info,
+.inspector .log time,
+.inspector .summary {
+  font: inherit;
+  text-shadow: inherit;
+}
+.inspector [role='tab'],
+.inspector .result {
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.inspector .result {
+  background: none;
+  color: var(--ink);
+  padding: 0;
+  font-size: 16px;
+}
+.inspector [data-kind='Flagged'] {
+  color: #ff816c;
+}
+.inspector .policy + .policy,
+.inspector .summary {
+  border-top-style: dashed;
+}
+.inspector .summary {
+  font-size: 16px;
+  padding-block: 7px;
+  min-height: 35px;
+}
+.inspector .summary:before {
+  content: '>';
+}
+.inspector .summary:after {
+  content: '';
+  width: 7px;
+  height: 14px;
+  background: currentColor;
+}
+.inspector .log {
+  scrollbar-color: #88601a transparent;
+  scrollbar-width: thin;
+}
+.inspector .log button {
+  font-size: 17px;
+}
+.inspector :focus-visible {
+  outline-color: var(--ink);
+  outline-offset: -2px;
+}
+@media (max-width: 440px) {
+  .inspector {
+    font-size: 16px;
+  }
+  .inspector .result,
+  .inspector .summary {
+    font-size: 14px;
+  }
+  .inspector .panel-head {
+    gap: 14px;
+  }
+  .inspector .policy button {
+    gap: 5px;
+  }
+}

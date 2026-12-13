@@ -29,3 +29,7 @@ Seek recomputes from the start. Pause, switch, retry and replay must cancel the 
 Single initial release, split into independently reviewable commits for the contract and tests, player, inspector and interaction, visual system, then verification and documentation. No upstream PR. Keep each concern under 400 hand-written lines.
 
 Run tests against the exposed reducer first. Cover pre-release timeout, partial timeout, rejected text, seeking, late frames and clean retry. Then test keyboard, reduced motion, theme contrast, mobile width and deployment. Target under 150 KB compressed app JavaScript and one paint per frame at most. A reviewer should be able to compare two outcomes in 30 seconds. Revisit after the first usability session if they mistake the simulation for a real check or miss an interrupted reply. No user study has run.
+
+## Glass and terminal
+
+Mix light in a shared low-resolution field before compositing the scene. The density falloff and prism colors come from the Minimalist Mobile orb study. Time replaces free-running physics so a reviewer can return to a particular frame. The policy and event inspector borrows Sentinel’s amber VT323 display, scanlines and vignette. Keep the scanlines stationary and omit flicker for reading. The conversation stays in Geist. The [VT323 license](../public/VT323-LICENSE.txt) ships with the locally hosted font.

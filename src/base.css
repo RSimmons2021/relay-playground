@@ -101,29 +101,19 @@ svg {
   position: relative;
   isolation: isolate;
 }
-#root:before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  transform: translateZ(0);
-  background:
-    radial-gradient(ellipse 60% 66% at 0 45%, #969aff81, transparent),
-    radial-gradient(ellipse 54% 72% at 97% 46%, #5cdcd970, transparent),
-    radial-gradient(ellipse 55% 72% at 43% 105%, #ffbfc670, transparent),
-    linear-gradient(135deg, #dae4ff, #f5f3ff 48%, #ebfcff);
+#root {
+  overflow: clip;
+  background: #f4f5fa;
 }
-.dark #root:before {
-  background:
-    radial-gradient(ellipse 57% 60% at 5% 43%, #3f308b88, transparent),
-    radial-gradient(ellipse 52% 68% at 97% 42%, #00586388, transparent),
-    radial-gradient(ellipse at bottom, #28234582, transparent 62%), var(--paper);
+.dark #root {
+  background: #0c0c18;
 }
 .scenarios,
 .theme,
 .transport,
 .panel {
-  background: var(--glass);
+  background: linear-gradient(140deg, #ffffff20, transparent 52%), var(--glass);
+  backdrop-filter: blur(7px) saturate(145%);
   border: 1px solid var(--rim);
   box-shadow: var(--shadow);
 }
