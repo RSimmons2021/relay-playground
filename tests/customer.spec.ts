@@ -1,0 +1,41 @@
+import { test, expect } from '@playwright/test'
+
+test.beforeEach(async ({ page }) => {
+  await page.goto('/')
+  await expect(page.getByRole('heading', { name: 'Stream playground' })).toBeVisible()
+})
+
+test('only the passing prefix reaches the customer or clipboard', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  await page.getByRole('button', { name: 'Policy violation' }).click()
+  await page.getByRole('slider').press('End')
+  await expect(page.getByText('Reply stopped')).toBeVisible()
+  const reply = page.getByRole('log')
+  await expect(reply).toContainText('eligible for a refund')
+  await expect(page.locator('body')).not.toContainText('example.org')
+  await page.getByRole('button', { name: /Personal information/ }).click()
+  await expect(page.getByText(/email address/)).toBeVisible()
+  await page.getByRole('button', { name: 'Copy reply' }).click()
+  expect((await page.evaluate(() => navigator.clipboard.readText())).trim()).toBe(await reply.innerText())
+  await page.getByRole('tab', { name: 'Event log' }).click()
+  await page.getByRole('button', { name: /Released through chunk 7$/ }).click()
+  await expect(reply).toHaveText('Your order is eligible for a refund.')
+  await expect(page.getByText('Reply stopped')).toHaveCount(0)
+})
+
+test('timeout before and after release, followed by a fresh complete reply', async ({ page }) => {
+  const range = page.getByRole('slider')
+  await page.getByRole('button', { name: 'Timeout', exact: true }).click()
+  await range.press('End')
+  await expect(page.getByText('Reply interrupted')).toBeVisible()
+  await expect(page.getByRole('log')).toHaveText('Your order is eligible for a refund.')
+  await page.getByText('Try timeout before the first word').click()
+  await range.press('End')
+  await expect(page.getByText('No reply received')).toBeVisible()
+  await expect(page.getByRole('log')).toBeEmpty()
+  await page.getByRole('button', { name: 'Retry reply' }).click()
+  await expect(page.getByText('No reply received')).toHaveCount(0)
+  await range.press('End')
+  await expect(page.getByRole('log')).toContainText('business days.')
+  await expect(page.getByText('Completed', { exact: true })).toBeVisible()
+})
