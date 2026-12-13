@@ -62,3 +62,27 @@ test('automatic playback reaches a complete reply without scrubbing', async ({ p
   await expect(page.getByText('Completed', { exact: true })).toBeVisible({ timeout: 13500 })
   await expect(page.getByRole('log')).toContainText('business days.')
 })
+
+test('expanded playback keeps the selected event and restores the inspector', async ({ page }) => {
+  await page.getByRole('tab', { name: 'Event log' }).click()
+  await page.getByRole('button', { name: /Released through chunk 7$/ }).click()
+  await page.getByRole('button', { name: 'Expand stream' }).click()
+  await expect(page.getByRole('tab', { name: 'Event log' })).toBeHidden()
+  await expect(page.getByRole('slider')).toHaveValue('1450')
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('tab', { name: 'Event log' })).toHaveAttribute('aria-selected', 'true')
+  await expect(page.getByRole('button', { name: 'Expand stream' })).toBeFocused()
+  await expect(page.getByRole('log')).toHaveText('Your order is eligible for a refund.')
+})
+
+test('the liquid scene follows a seek and freezes at the same frame on return', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  const slider = page.getByRole('slider')
+  await slider.press('Home')
+  const image = () => page.locator('canvas').evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL())
+  const initial = await image()
+  await slider.press('ArrowRight')
+  await expect.poll(async () => (await image()) !== initial).toBe(true)
+  await slider.press('ArrowLeft')
+  await expect.poll(async () => (await image()) === initial).toBe(true)
+})

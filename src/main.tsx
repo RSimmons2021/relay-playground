@@ -33,7 +33,7 @@ function Guide({ pause }: { pause: () => void }) {
           <h3>Watch the handoff</h3>
           <p>
             Incoming chunks collect on the violet side. A passing check releases a batch on the mint side. The
-            waves illustrate flow, not volume or measured latency.
+            droplets show the direction of travel. The clock uses simulated time.
           </p>
           <h3>Compare the endings</h3>
           <p>
@@ -56,12 +56,14 @@ function Guide({ pause }: { pause: () => void }) {
 
 function App() {
   const pb = usePlayback()
+  const [expanded, setExpanded] = useState(false)
   const [dark, setDark] = useState(false)
   useEffect(() => {
     document.documentElement.classList.toggle('dark', dark)
   }, [dark])
   useEffect(() => {
     function key(e: KeyboardEvent) {
+      if (e.key === 'Escape' && !e.defaultPrevented) setExpanded(false)
       if (e.code === 'Space' && !e.repeat && e.target === document.body) {
         e.preventDefault()
         pb.send({ type: 'toggle' })
@@ -73,11 +75,13 @@ function App() {
   return (
     <>
       <header className="mast">
-        <div className="wrap flex items-center justify-between">
+        <div className="wrap">
           <div className="brand">
             <img src="/relay.svg" alt="" />
             Relay
+            <h1>Stream playground</h1>
           </div>
+          <Picker {...pb} />
           <nav className="flex items-center">
             <Guide pause={() => pb.send({ type: 'pause' })} />
             <a className="github" href={repo} target="_blank" rel="noreferrer">
@@ -94,35 +98,30 @@ function App() {
           </nav>
         </div>
       </header>
-      <main className="wrap">
-        <div className="intro">
-          <div>
-            <h1>Stream playground</h1>
-            <p>See how policy checks shape a streaming AI reply.</p>
+      <main data-expanded={expanded}>
+        <Player {...pb} expanded={expanded} onExpand={() => setExpanded(!expanded)} />
+        <div className="wrap" hidden={expanded}>
+          <div className="panels">
+            <Conversation {...pb} />
+            <Inspector {...pb} />
           </div>
-          <Picker {...pb} />
+          <footer>
+            <span>
+              <FlaskConical size={14} />
+              Simulated data
+            </span>
+            <span>
+              Independent study of the{' '}
+              <a
+                href="https://github.com/whitecircle/whitecircle-python/blob/main/docs/streaming.md"
+                target="_blank"
+                rel="noreferrer"
+              >
+                White Circle SDK <ArrowUpRight size={13} />
+              </a>
+            </span>
+          </footer>
         </div>
-        <Player {...pb} />
-        <div className="panels">
-          <Conversation {...pb} />
-          <Inspector {...pb} />
-        </div>
-        <footer>
-          <span>
-            <FlaskConical size={14} />
-            Simulated data
-          </span>
-          <span>
-            Independent study of the{' '}
-            <a
-              href="https://github.com/whitecircle/whitecircle-python/blob/main/docs/streaming.md"
-              target="_blank"
-              rel="noreferrer"
-            >
-              White Circle SDK <ArrowUpRight size={13} />
-            </a>
-          </span>
-        </footer>
       </main>
     </>
   )

@@ -4,6 +4,8 @@ import {
   CheckCircle2,
   ChevronDown,
   Clock3,
+  Maximize,
+  Minimize,
   Pause,
   Play,
   RotateCcw,
@@ -41,7 +43,16 @@ export function Picker({ state, send }: Playback) {
 }
 
 const clock = (ms: number) => (ms / 1000).toFixed(1) + 's'
-export function Player({ state, send, stream, reduced, duration }: Playback) {
+export function Player({
+  state,
+  send,
+  stream,
+  reduced,
+  duration,
+  events,
+  expanded,
+  onExpand,
+}: Playback & { expanded: boolean; onExpand: () => void }) {
   const { ms, playing, speed } = state
   const { outcome, flags, released, pending, checks } = stream
   const blocked = flags.length > 0
@@ -57,6 +68,8 @@ export function Player({ state, send, stream, reduced, duration }: Playback) {
           ? 'Streaming'
           : 'Paused'
   const Icon = blocked ? TriangleAlert : timed ? Clock3 : outcome ? CheckCircle2 : null
+  const expandLabel = expanded ? 'Restore panels' : 'Expand stream'
+  const Expand = expanded ? Minimize : Maximize
   const toggle = playing ? 'Pause' : outcome ? 'Replay' : 'Play'
   return (
     <section className="player" aria-label="Stream playback">
@@ -70,12 +83,8 @@ export function Player({ state, send, stream, reduced, duration }: Playback) {
             {checks} {checks === 1 ? 'check' : 'checks'} <b>·</b> {released} chunks released
           </span>
         </div>
-        <Flow
-          playing={playing && !reduced}
-          halt={blocked || timed}
-          speed={speed}
-          waiting={!released || blocked || timed}
-        />
+        <Flow stream={stream} state={state} events={events} reduced={reduced} />
+        <div className="flutes" aria-hidden="true" />
         <div className="checkpoint" aria-hidden="true">
           <Checkpoint size={34} strokeWidth={1.65} />
         </div>
@@ -145,6 +154,9 @@ export function Player({ state, send, stream, reduced, duration }: Playback) {
             </Select.Content>
           </Select.Portal>
         </Select.Root>
+        <button className="expand" aria-label={expandLabel} title={expandLabel} onClick={onExpand}>
+          <Expand size={17} />
+        </button>
       </div>
     </section>
   )
