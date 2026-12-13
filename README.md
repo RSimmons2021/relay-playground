@@ -6,6 +6,8 @@ A stream playground for exploring what a customer sees when an AI reply is check
 
 ![Relay showing a completed refund reply and the three policy checks](docs/relay.png)
 
+The liquid stream follows the same timeline as the transcript. Use **Expand stream** to fill the window, then **Escape** to restore the conversation and inspector. With reduced motion enabled, the playground opens on the result.
+
 ## Try it in 30 seconds
 
 1. Open [Timeout](https://relay-playground-seven.vercel.app/#timeout). The first sentence sounds complete, but the stream stopped before the return instructions arrived. Try the early timeout, then retry to see a fresh reply.

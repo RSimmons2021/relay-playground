@@ -11,13 +11,13 @@
   font-display: swap;
 }
 :root {
-  --paper: #f7f8fa;
+  --paper: #f2f5fe;
   --ink: #171920;
   --card: #fff;
-  --muted: #636875;
-  --line: #e3e5eb;
+  --muted: #475064;
+  --line: #27325220;
   --raised: #f0f1f5;
-  --quiet: #f9f9fb;
+
   --hover: #e9eaf0;
   --accent: #5a49ce;
   --good: #087453;
@@ -26,9 +26,12 @@
   --fail: #ffeff2;
   --warn: #92530b;
   --wait: #fff4df;
-  --night: #10111b;
-  --mint: #63e7cd;
-  --violet: #ad95ff;
+  --glass: #ffffff61;
+  --rim: #ffffffdc;
+  --violet: #7051fb;
+  --mint: #0bbda2;
+  --shadow: 0 14px 35px -18px #4149653b, inset 0 1px 3px #ffffff50;
+
   font-family: Geist, sans-serif;
   color: var(--ink);
   background: var(--paper);
@@ -37,13 +40,18 @@
 }
 .dark {
   color-scheme: dark;
-  --paper: #101015;
+  --glass: #151a308c;
+  --rim: #e9ecff38;
+  --shadow: 0 16px 36px -12px #0003, inset 0 1px 3px #fff1;
+  --violet: #ad95ff;
+  --mint: #63e7cd;
+  --paper: #080c1a;
   --ink: #f4f4fa;
   --card: #191a21;
-  --muted: #a8a9b6;
-  --line: #30313d;
+  --muted: #c0c8dc;
+  --line: #d1e2ff28;
   --raised: #262733;
-  --quiet: #1d1e28;
+
   --hover: #30313f;
   --accent: #bbadff;
   --good: #83e8bd;
@@ -87,18 +95,51 @@ input:focus-visible,
 svg {
   flex-shrink: 0;
 }
+#root {
+  --header: 90px;
+  min-height: 100svh;
+  position: relative;
+  isolation: isolate;
+}
+#root:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  transform: translateZ(0);
+  background:
+    radial-gradient(ellipse 60% 66% at 0 45%, #969aff81, transparent),
+    radial-gradient(ellipse 54% 72% at 97% 46%, #5cdcd970, transparent),
+    radial-gradient(ellipse 55% 72% at 43% 105%, #ffbfc670, transparent),
+    linear-gradient(135deg, #dae4ff, #f5f3ff 48%, #ebfcff);
+}
+.dark #root:before {
+  background:
+    radial-gradient(ellipse 57% 60% at 5% 43%, #3f308b88, transparent),
+    radial-gradient(ellipse 52% 68% at 97% 42%, #00586388, transparent),
+    radial-gradient(ellipse at bottom, #28234582, transparent 62%), var(--paper);
+}
+.scenarios,
+.theme,
+.transport,
+.panel {
+  background: var(--glass);
+  border: 1px solid var(--rim);
+  box-shadow: var(--shadow);
+}
 .wrap {
-  width: min(1120px, 90vw);
+  width: min(1100px, 90vw);
   margin: auto;
 }
-.mast {
-  background: var(--card);
-  border-bottom: 1px solid var(--line);
-}
 .mast .wrap {
-  height: 70px;
+  width: 94%;
+  height: var(--header);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
 }
 .brand {
+  justify-self: start;
   font-size: 23px;
   letter-spacing: -1px;
   font-weight: 665;
@@ -112,66 +153,57 @@ svg {
   filter: invert(1);
 }
 nav {
+  justify-self: end;
   color: var(--muted);
   font-size: 14px;
   font-weight: 500;
-  gap: 25px;
+  gap: 21px;
 }
 nav a:hover,
 nav button:hover {
   color: var(--ink);
 }
 .theme {
-  border-left: 1px solid var(--line);
-  padding: 3px 0 3px 22px;
-}
-.intro {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin: 38px 0 26px;
-  gap: 20px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
 }
 h1 {
-  font-size: clamp(30px, 2.7vw, 39px);
-  line-height: 1.18;
-  font-weight: 600;
-  letter-spacing: -0.05em;
-}
-.intro p {
-  margin-top: 7px;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
   color: var(--muted);
-  font-size: 15px;
+  padding-left: 14px;
+  margin-left: 5px;
+  border-left: 1px solid var(--line);
 }
 .scenarios {
   display: flex;
   padding: 4px;
-  background: var(--raised);
-  border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: 40px;
   gap: 2px;
 }
 .scenarios button {
-  height: 35px;
-  border-radius: 8px;
+  height: 38px;
+  border-radius: 30px;
   font-size: 14px;
   padding: 0 15px;
   color: var(--muted);
   font-weight: 510;
 }
-.scenarios button:hover {
+.scenarios button[aria-pressed='false']:hover {
   background: var(--hover);
   color: var(--ink);
 }
 .scenarios [aria-pressed='true'] {
-  color: var(--ink);
-  background: var(--card);
+  color: var(--card);
+  background: var(--ink);
   box-shadow:
     0 1px 4px #16162e1a,
     0 0 0 1px #19182b08;
 }
 .scenarios [aria-pressed='true'] svg {
-  color: var(--good);
+  color: var(--mint);
 }
 .scenarios button:nth-child(2)[aria-pressed='true'] svg {
   color: var(--bad);

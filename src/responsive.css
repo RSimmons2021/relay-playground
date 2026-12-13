@@ -1,9 +1,20 @@
-@media (max-width: 950px) {
-  .intro {
-    align-items: start;
-    flex-direction: column;
-    margin: 28px 0 20px;
+@media (max-width: 1080px) {
+  #root {
+    --header: 130px;
   }
+  .mast .wrap {
+    grid-template-columns: 1fr auto;
+  }
+  .scenarios {
+    grid-row: 2;
+    grid-column: 1/-1;
+    justify-self: center;
+  }
+  .stage {
+    height: clamp(320px, 41svh, 460px);
+  }
+}
+@media (max-width: 950px) {
   .panels {
     grid-template-columns: 1fr 1fr;
     gap: 14px;
@@ -30,14 +41,15 @@
   .conversation {
     min-height: 0;
   }
-  .stage {
-    height: 210px;
-  }
   .checkpoint {
-    height: 62px;
+    width: 11vw;
   }
-  .checkpoint svg {
-    width: 29px;
+  .lanes {
+    font-size: 14px;
+  }
+  .expand {
+    height: 44px;
+    width: 44px;
   }
   .scenarios button {
     min-height: 44px;
@@ -72,7 +84,19 @@
     width: calc(100% - 32px);
   }
   .mast .wrap {
-    height: 60px;
+    width: calc(100% - 32px);
+  }
+  h1 {
+    position: absolute;
+    top: 144px;
+    left: 0;
+    width: 100%;
+    text-align: center;
+    border: 0;
+    margin: 0;
+    padding: 0;
+    font-size: 19px;
+    color: var(--ink);
   }
   .brand {
     font-size: 21px;
@@ -97,13 +121,6 @@
   .guide {
     gap: 5px;
   }
-  .intro {
-    gap: 17px;
-    margin: 22px 0 14px;
-  }
-  .intro p {
-    font-size: 14px;
-  }
   .scenarios {
     width: 100%;
     gap: 0;
@@ -119,48 +136,38 @@
     width: 14px;
   }
   .stage {
-    height: 184px;
+    height: clamp(280px, 38svh, 400px);
   }
   .stage-meta {
-    inset: 15px 15px auto;
-    font-size: 10px;
-  }
-  .signal {
+    top: 48px;
     font-size: 12px;
-    gap: 5px;
   }
   .checkpoint {
-    height: 50px;
-  }
-  .checkpoint svg {
-    width: 24px;
+    width: 15vw;
   }
   .lanes {
-    font-size: 10px;
-    bottom: 16px;
-  }
-  .stage canvas {
-    height: 90%;
-    top: 5%;
+    bottom: 12%;
+    font-size: 13px;
   }
   .transport {
-    gap: 10px;
-    height: 62px;
-    padding: 0 12px;
+    gap: 5px;
+    padding: 0 6px;
+    height: 56px;
   }
-  .reset {
-    margin: 0 -9px;
+  .reset,
+  .expand {
+    margin: 0;
   }
   .clock {
-    font-size: 10px;
+    font-size: 11px;
+  }
+  .clock span {
+    display: none;
   }
   .speed {
-    min-width: 48px;
-    gap: 3px;
+    min-width: 46px;
+    gap: 2px;
     font-size: 12px;
-  }
-  .player {
-    border-radius: 15px;
   }
   .chat {
     font-size: 14px;
@@ -199,18 +206,19 @@
   .scenarios svg,
   .guide svg,
   .github svg,
-  .reset,
   .category {
     display: none;
   }
   .policy button {
     gap: 4px;
   }
-  .intro p {
-    font-size: 13px;
+  .transport {
+    gap: 1px;
+    width: 96%;
   }
-  .stage-meta {
-    font-size: 9px;
+  .stage-meta,
+  .lanes {
+    font-size: 11px;
   }
   nav {
     gap: 11px;
