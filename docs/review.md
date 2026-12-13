@@ -13,7 +13,7 @@ Start with **Timeout**. The refund sentence looks complete. The status under it 
 
 In the event log, select the first passing check. Expand the stream and use the arrow keys to step across the verdict. The right reservoir gains color only once the transcript receives text. Escape restores the log at the same position. Compare the two timeout paths. The first retains the released prefix and the second keeps the right reservoir dim.
 
-[Motion tests](../src/flowState.test.ts) pin the verdict timing and reduced-motion behavior. The renderer takes only derived visual state. It has no access to the withheld strings. The fluted surface is a CSS overlay and the shield and labels remain readable independently of the drawing.
+[Motion tests](../src/flowState.test.ts) pin the verdict timing and reduced-motion behavior. The renderer takes only derived visual state. It has no access to the withheld strings. The shield and labels remain readable independently of the drawing.
 
 ## Operating limits
 

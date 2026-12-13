@@ -53,18 +53,6 @@
   position: absolute;
   inset: -50% 0 auto;
 }
-.flutes {
-  position: absolute;
-  inset: -30% 0;
-  z-index: -1;
-  pointer-events: none;
-  background: repeating-linear-gradient(90deg, #fff9 0, #fff2 2px, #888db715 6px, #54458426 10px, #fff7 13px);
-  mask:
-    linear-gradient(90deg, black, transparent 13%, transparent 41%, black 49% 51%, transparent 59% 87%, black)
-      intersect,
-    linear-gradient(transparent, black 28% 72%, transparent);
-  transform: translateZ(0);
-}
 .checkpoint {
   position: absolute;
   left: 50%;

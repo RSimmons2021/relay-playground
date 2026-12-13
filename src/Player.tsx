@@ -84,7 +84,6 @@ export function Player({
           </span>
         </div>
         <Flow stream={stream} state={state} events={events} reduced={reduced} />
-        <div className="flutes" aria-hidden="true" />
         <div className="checkpoint" aria-hidden="true">
           <Checkpoint size={34} strokeWidth={1.65} />
         </div>
