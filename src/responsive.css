@@ -227,25 +227,28 @@
 @media (prefers-reduced-motion: reduce) {
   *,
   *:before,
-  *:after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
+  *:after,
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none !important;
+    transition: none !important;
     scroll-behavior: auto !important;
-    transition-property: opacity, color, background-color, border-color !important;
-    transition-duration: 160ms !important;
-    transition-timing-function: ease !important;
   }
   .theme-sun,
   .theme-moon,
   .copy-glyph,
-  .check-glyph {
+  .check-glyph,
+  .shade,
+  .modal,
+  .speed-list,
+  .notice,
+  .policy-body {
     filter: none !important;
     transform: none !important;
+    transition: opacity 150ms ease !important;
   }
-  ::view-transition-old(root),
-  ::view-transition-new(root) {
-    transition: none !important;
-    animation: none !important;
+  .modal {
+    transform: translate(-50%, -50%) !important;
   }
 }
 @media (prefers-reduced-transparency: reduce) {
