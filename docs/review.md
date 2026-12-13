@@ -18,3 +18,5 @@ A timeout is compressed for demonstration. The wave has no calibrated scale. The
 ## Initial dependency review
 
 Dependency-Reason: This new repository has no existing UI stack. React, TypeScript and Vite build the client. Radix handles keyboard and focus behavior for the dialog, tabs and speed picker. Tailwind provides layout utilities, Lucide provides icons, and Fontsource keeps fonts local. Vitest, Playwright, axe and Storybook exercise the protocol, accessibility and component states without a backend.
+
+Scenario-Change-Reason: The initial release creates and locks the browser suite entry point. This is its first appearance in history. The script runs every Playwright spec, and its contents have been unchanged since the lock was created.
