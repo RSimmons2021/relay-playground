@@ -16,7 +16,7 @@ export type InspectorTab = 'policies' | 'events' | 'sdk'
 interface TourStep {
   id: string
   scenario: Scenario
-  ms: number
+  ms: number | null
   tab: InspectorTab
   selector: string
   fallbackSelector: string
@@ -32,7 +32,7 @@ export const tourSteps: TourStep[] = [
   {
     id: 'checkpoint',
     scenario: 'safe',
-    ms: 2350,
+    ms: null,
     tab: 'policies',
     selector: '.checkpoint',
     fallbackSelector: '.stage',
@@ -81,8 +81,10 @@ export const tourSteps: TourStep[] = [
 
 interface Props {
   open: boolean
+  autoFocus: boolean
   dark: boolean
   reduced: boolean
+  scenario: Scenario
   send: Playback['send']
   onTabChange: (tab: InspectorTab) => void
   onClose: () => void
@@ -174,12 +176,14 @@ function buildStepStrokes(
   return strokes
 }
 
-export function Walkthrough({ open, dark, reduced, send, onTabChange, onClose }: Props) {
+export function Walkthrough({ open, autoFocus, dark, reduced, scenario, send, onTabChange, onClose }: Props) {
   const [index, setIndex] = useState(0)
   const [viewport, setViewport] = useState({ w: 1280, h: 800 })
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const cardRef = useRef<HTMLDivElement>(null)
   const nextRef = useRef<HTMLButtonElement>(null)
+  const scenarioRef = useRef(scenario)
+  scenarioRef.current = scenario
 
   const step = tourSteps[index]
 
@@ -191,15 +195,24 @@ export function Walkthrough({ open, dark, reduced, send, onTabChange, onClose }:
   // Drive the live playground to match the active tour step
   useEffect(() => {
     if (!open) return
-    send({ type: 'start', id: step.scenario })
-    send({ type: 'seek', value: step.ms })
+    if (step.ms === null) {
+      if (reduced) {
+        send({ type: 'start', id: step.scenario })
+        send({ type: 'seek', value: 2350 })
+      } else if (scenarioRef.current !== step.scenario) {
+        send({ type: 'start', id: step.scenario })
+      }
+    } else {
+      send({ type: 'start', id: step.scenario })
+      send({ type: 'seek', value: step.ms })
+    }
     onTabChange(step.tab)
-  }, [open, step, send, onTabChange])
+  }, [open, step, reduced, send, onTabChange])
 
-  // Focus the primary action when the tour opens and support keyboard stepping
+  // Focus the primary action when manually opened and support keyboard stepping
   useEffect(() => {
     if (!open) return
-    nextRef.current?.focus()
+    if (autoFocus) nextRef.current?.focus()
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.preventDefault()

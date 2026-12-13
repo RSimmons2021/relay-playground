@@ -68,30 +68,54 @@ export function Player({
         : playing
           ? 'Streaming'
           : 'Paused'
+  const phase = blocked
+    ? 'rejected'
+    : timed
+      ? 'timed'
+      : outcome
+        ? 'completed'
+        : playing && pending > 0
+          ? 'ingesting'
+          : playing
+            ? 'streaming'
+            : 'idle'
   const Icon = blocked ? TriangleAlert : timed ? Clock3 : outcome ? CheckCircle2 : null
   const expandLabel = expanded ? 'Restore panels' : 'Expand stream'
   const Expand = expanded ? Minimize : Maximize
   const toggle = playing ? 'Pause' : outcome ? 'Replay' : 'Play'
   return (
     <section className="player" aria-label="Stream playback">
-      <div className="stage" data-status={status}>
-        <div className="stage-meta flex items-center justify-between">
-          <span role="status" className="signal">
+      <div className="stage" data-status={status} data-phase={phase}>
+        <div className="stage-meta flex items-center justify-between" data-phase={phase}>
+          <span key={`sig-${status}`} role="status" className="signal">
             {Icon ? <Icon size={15} /> : <i />}
             {status}
           </span>
           <span className="metrics">
-            {checks} {checks === 1 ? 'check' : 'checks'} <b>·</b> {released} chunks released
+            <span key={`chk-${checks}`} className="metric-tick">
+              {checks} {checks === 1 ? 'check' : 'checks'}
+            </span>
+            <b>·</b>
+            <span key={`rel-${released}`} className="metric-tick">
+              {released} chunks released
+            </span>
           </span>
+        </div>
+        <div key={`tether-${phase}-${checks}`} className="shield-tether" data-phase={phase} aria-hidden="true">
+          <i className="tether-pulse" />
         </div>
         <Flow stream={stream} state={state} events={events} reduced={reduced} />
         <div
           className="checkpoint"
           data-refract="circle"
+          data-phase={phase}
           data-released={released > 0 ? 'true' : 'false'}
           aria-hidden="true"
         >
-          <Checkpoint size={34} strokeWidth={1.65} />
+          <span key={`ring-${phase}-${checks}`} className="checkpoint-ring" />
+          <span key={`glyph-${phase}-${checks}`} className="checkpoint-glyph">
+            <Checkpoint size={34} strokeWidth={1.65} />
+          </span>
         </div>
         <div className="lanes">
           <span>Model output</span>

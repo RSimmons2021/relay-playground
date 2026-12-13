@@ -71,11 +71,22 @@ function Guide({ pause, onStartTour }: { pause: () => void; onStartTour: () => v
   )
 }
 
+const tourSeenKey = 'relay-tour-seen'
+function shouldAutoOpenTour(reduced: boolean) {
+  if (reduced || location.hash) return false
+  try {
+    return sessionStorage.getItem(tourSeenKey) !== '1'
+  } catch {
+    return true
+  }
+}
+
 function App() {
   const pb = usePlayback()
   const [expanded, setExpanded] = useState(false)
   const [dark, setDark] = useState(false)
-  const [tourOpen, setTourOpen] = useState(false)
+  const [tourOpen, setTourOpen] = useState(() => shouldAutoOpenTour(pb.reduced))
+  const [tourManual, setTourManual] = useState(false)
   const [inspectorTab, setInspectorTab] = useState<InspectorTab>('policies')
   const tourTriggerRef = useRef<HTMLButtonElement>(null)
   const morphTimer = useRef<number | null>(null)
@@ -149,6 +160,7 @@ function App() {
               aria-label="Guided tour"
               onClick={() => {
                 setExpanded(false)
+                setTourManual(true)
                 setTourOpen(true)
               }}
             >
@@ -159,6 +171,7 @@ function App() {
               pause={() => pb.send({ type: 'pause' })}
               onStartTour={() => {
                 setExpanded(false)
+                setTourManual(true)
                 setTourOpen(true)
               }}
             />
@@ -208,12 +221,20 @@ function App() {
       </main>
       <Walkthrough
         open={tourOpen}
+        autoFocus={tourManual}
         dark={dark}
         reduced={pb.reduced}
+        scenario={pb.state.id}
         send={pb.send}
         onTabChange={setInspectorTab}
         onClose={() => {
+          try {
+            sessionStorage.setItem(tourSeenKey, '1')
+          } catch {
+            // Ignore storage restrictions in private browsing modes
+          }
           setTourOpen(false)
+          setTourManual(false)
           tourTriggerRef.current?.focus()
         }}
       />

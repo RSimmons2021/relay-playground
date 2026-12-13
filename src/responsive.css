@@ -142,6 +142,10 @@
     top: 48px;
     font-size: 12px;
   }
+  .shield-tether {
+    top: 72px;
+    bottom: calc(50% + 9.5vw);
+  }
   .checkpoint {
     width: 15vw;
   }

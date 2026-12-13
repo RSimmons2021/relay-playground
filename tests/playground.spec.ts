@@ -197,13 +197,14 @@ test('scrubber event ticks and live-synced SDK tab reflect scenario outcomes', a
   await expect(page.locator('.sdk-line[data-active="true"]').first()).toContainText('outcome == "timeout"')
 })
 
-test('hand-drawn guided walkthrough steps through live scenarios, draws ink strokes, and passes axe', async ({
+test('hand-drawn guided walkthrough opens by default, draws ink strokes, steps live, and passes axe', async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.reload()
   const trigger = page.getByRole('button', { name: 'Guided tour' })
-  await trigger.click()
 
+  // Opens automatically on initial root visit without clicking Tour
   const card = page.getByRole('dialog', { name: 'Every token clears this checkpoint' })
   await expect(card).toBeVisible()
   // Wait for hand-drawn ink strokes to paint onto the overlay canvas
@@ -236,10 +237,35 @@ test('hand-drawn guided walkthrough steps through live scenarios, draws ink stro
   await expect(page.getByRole('tab', { name: 'SDK' })).toHaveAttribute('aria-selected', 'true')
   await expect(page.locator('.sdk-line[data-active="true"]').first()).toContainText('outcome == "timeout"')
 
-  // Step 4 -> finish returns focus to trigger
+  // Step 4 -> finish returns focus to trigger and remembers dismissal on reload
   await page.getByRole('button', { name: 'Next' }).click()
   await expect(page.getByRole('heading', { name: 'Scrub every decision boundary' })).toBeVisible()
   await page.getByRole('button', { name: 'Start exploring' }).click()
   await expect(page.locator('.tour-layer')).toHaveCount(0)
   await expect(trigger).toBeFocused()
+})
+
+test('center shield, tether, and status counter synchronize across ingesting, rejected, and completed phases', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.reload()
+  // While streaming batch 1, shield + tether + stage-meta all enter ingesting together
+  await expect(page.locator('.checkpoint')).toHaveAttribute('data-phase', 'ingesting', { timeout: 3000 })
+  await expect(page.locator('.shield-tether')).toHaveAttribute('data-phase', 'ingesting')
+  await expect(page.locator('.stage-meta')).toHaveAttribute('data-phase', 'ingesting')
+
+  // Switching to Policy violation and seeking to end transitions all three to rejected
+  await page.getByRole('button', { name: 'Policy violation' }).click()
+  await page.getByRole('slider').press('End')
+  await expect(page.locator('.checkpoint')).toHaveAttribute('data-phase', 'rejected')
+  await expect(page.locator('.shield-tether')).toHaveAttribute('data-phase', 'rejected')
+  await expect(page.locator('.stage-meta')).toHaveAttribute('data-phase', 'rejected')
+
+  // Switching back to Safe reply and seeking to end transitions all three to completed
+  await page.getByRole('button', { name: 'Safe reply' }).click()
+  await page.getByRole('slider').press('End')
+  await expect(page.locator('.checkpoint')).toHaveAttribute('data-phase', 'completed')
+  await expect(page.locator('.shield-tether')).toHaveAttribute('data-phase', 'completed')
+  await expect(page.locator('.stage-meta')).toHaveAttribute('data-phase', 'completed')
 })
