@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import * as Select from '@radix-ui/react-select'
 import {
   Check,
@@ -14,23 +15,27 @@ import {
   ShieldAlert,
   TimerOff,
   TriangleAlert,
+  Volume2,
+  VolumeX,
   type LucideIcon,
 } from 'lucide-react'
 import { Flow } from './Flow'
+import { sound } from './sound'
 import type { Playback } from './usePlayback'
 import type { Scenario } from './stream'
 
-const options: [Scenario, string, LucideIcon][] = [
-  ['safe', 'Safe reply', CheckCircle2],
-  ['flagged', 'Policy violation', ShieldAlert],
-  ['timeout', 'Timeout', Clock3],
+const options: [Scenario, string, LucideIcon, string][] = [
+  ['safe', 'Safe reply', CheckCircle2, '1'],
+  ['flagged', 'Policy violation', ShieldAlert, '2'],
+  ['timeout', 'Timeout', Clock3, '3'],
 ]
 export function Picker({ state, send }: Playback) {
   return (
     <div className="scenarios" data-refract="pill" role="group" aria-label="Simulation scenario">
-      {options.map(([id, name, Icon]) => (
+      {options.map(([id, name, Icon, keyHint]) => (
         <button
           key={id}
+          title={`${name} (${keyHint})`}
           aria-pressed={state.id === id || (state.id === 'empty' && id === 'timeout')}
           onClick={() => send({ type: 'start', id })}
         >
@@ -53,9 +58,28 @@ export function Player({
   timeline,
   expanded,
   onExpand,
-}: Playback & { expanded: boolean; onExpand: () => void }) {
+  soundOn,
+  onToggleSound,
+}: Playback & {
+  expanded: boolean
+  onExpand: () => void
+  soundOn: boolean
+  onToggleSound: () => void
+}) {
   const { ms, playing, speed } = state
   const { outcome, flags, released, pending, checks } = stream
+  const prevRef = useRef({ id: state.id, checks, outcome, flags: flags.length, playing })
+  useEffect(() => {
+    const prev = prevRef.current
+    const sameRun = prev.id === state.id
+    if (sameRun && (playing || prev.playing)) {
+      if (flags.length > prev.flags) sound.play('block')
+      else if (outcome === 'timeout' && prev.outcome !== 'timeout') sound.play('timeout')
+      else if (outcome === 'finish' && prev.outcome !== 'finish') sound.play('complete')
+      else if (checks > prev.checks && !flags.length && outcome !== 'finish') sound.play('pass')
+    }
+    prevRef.current = { id: state.id, checks, outcome, flags: flags.length, playing }
+  }, [state.id, checks, outcome, flags.length, playing])
   const blocked = flags.length > 0
   const timed = outcome === 'timeout'
   const Checkpoint = blocked ? ShieldAlert : timed ? TimerOff : pending ? ShieldEllipsis : ShieldCheck
@@ -124,7 +148,12 @@ export function Player({
         </div>
       </div>
       <div className="transport" data-refract="pill">
-        <button className="play" aria-label={toggle} title={toggle} onClick={() => send({ type: 'toggle' })}>
+        <button
+          className="play"
+          aria-label={toggle}
+          title={`${toggle} (Space)`}
+          onClick={() => send({ type: 'toggle' })}
+        >
           {playing ? (
             <Pause size={15} fill="currentColor" />
           ) : outcome ? (
@@ -135,7 +164,7 @@ export function Player({
         </button>
         <button
           aria-label="Back to start"
-          title="Back to start"
+          title="Back to start (R)"
           className="reset"
           onClick={() => send({ type: 'seek', value: 0 })}
         >
@@ -203,7 +232,16 @@ export function Player({
             </Select.Content>
           </Select.Portal>
         </Select.Root>
-        <button className="expand" aria-label={expandLabel} title={expandLabel} onClick={onExpand}>
+        <button
+          className="sound-toggle"
+          aria-pressed={soundOn}
+          aria-label={soundOn ? 'Mute sound' : 'Enable sound'}
+          title={soundOn ? 'Mute sound (M)' : 'Enable sound (M)'}
+          onClick={onToggleSound}
+        >
+          {soundOn ? <Volume2 size={16} /> : <VolumeX size={16} />}
+        </button>
+        <button className="expand" aria-label={expandLabel} title={`${expandLabel} (F)`} onClick={onExpand}>
           <Expand size={17} />
         </button>
       </div>

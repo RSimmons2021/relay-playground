@@ -269,3 +269,30 @@ test('center shield, tether, and status counter synchronize across ingesting, re
   await expect(page.locator('.shield-tether')).toHaveAttribute('data-phase', 'completed')
   await expect(page.locator('.stage-meta')).toHaveAttribute('data-phase', 'completed')
 })
+
+test('single-key shortcuts, sound toggle, live document title, and active event log row work together', async ({
+  page,
+}) => {
+  // Sound starts muted by default and toggles via M shortcut or button
+  const soundBtn = page.getByRole('button', { name: 'Enable sound' })
+  await expect(soundBtn).toHaveAttribute('aria-pressed', 'false')
+  await page.keyboard.press('m')
+  await expect(page.getByRole('button', { name: 'Mute sound' })).toHaveAttribute('aria-pressed', 'true')
+
+  // Single-key 2 switches to Policy violation and updates document.title once ended
+  await page.keyboard.press('2')
+  await page.getByRole('slider').press('End')
+  await expect(page).toHaveTitle('Relay — Blocked')
+
+  // Event log highlights the active/latest event row
+  await page.getByRole('tab', { name: 'Event log' }).click()
+  await expect(page.locator('.log button[data-current="true"]')).toHaveCount(1)
+
+  // T toggles dark mode and ? opens the guide with shortcut hints
+  await page.locator('body').click({ position: { x: 10, y: 10 } })
+  await page.keyboard.press('t')
+  await expect(page.locator('html')).toHaveClass(/dark/)
+  await page.keyboard.press('?')
+  await expect(page.getByRole('dialog', { name: 'How Relay works' })).toBeVisible()
+  await page.keyboard.press('Escape')
+})

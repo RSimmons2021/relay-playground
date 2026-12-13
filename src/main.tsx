@@ -1,4 +1,4 @@
-import { StrictMode, useEffect, useRef, useState } from 'react'
+import { StrictMode, useCallback, useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { flushSync } from 'react-dom'
 import * as Dialog from '@radix-ui/react-dialog'
@@ -6,21 +6,38 @@ import { ArrowUpRight, BookOpen, FlaskConical, Moon, PenTool, Sun, X } from 'luc
 import { Player, Picker } from './Player'
 import { Conversation, Inspector } from './Details'
 import { Walkthrough, type InspectorTab } from './Walkthrough'
+import { sound } from './sound'
 import { usePlayback } from './usePlayback'
 import './style.css'
 
 const repo = 'https://github.com/RSimmons2021/relay-playground'
-function Guide({ pause, onStartTour }: { pause: () => void; onStartTour: () => void }) {
-  const [open, setOpen] = useState(false)
+
+function statusIconHref(color: string | null) {
+  if (!color) return '/relay.svg'
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#171920"/><path d="M9 11v10M15 8v16M21 12v8" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><circle cx="25" cy="7" r="5" fill="${color}"/></svg>`
+  return 'data:image/svg+xml,' + encodeURIComponent(svg)
+}
+
+function Guide({
+  open,
+  onOpenChange,
+  pause,
+  onStartTour,
+}: {
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  pause: () => void
+  onStartTour: () => void
+}) {
   return (
     <Dialog.Root
       open={open}
       onOpenChange={(next) => {
-        setOpen(next)
+        onOpenChange(next)
         if (next) pause()
       }}
     >
-      <Dialog.Trigger className="guide">
+      <Dialog.Trigger className="guide" title="How it works (?)">
         <BookOpen size={16} />
         How it works
       </Dialog.Trigger>
@@ -45,16 +62,20 @@ function Guide({ pause, onStartTour }: { pause: () => void; onStartTour: () => v
             A policy violation withholds the flagged batch. A timeout leaves the last checked sentence intact.
             Retry starts a fresh safe reply. The demo compresses a 60-second timeout.
           </p>
-          <h3>Inspect a moment</h3>
-          <p>
-            Choose an event or drag the playhead. Use the arrow keys on the timeline for half-second steps.
-            Press Space outside the controls to play or pause.
-          </p>
+          <h3>Keyboard shortcuts</h3>
+          <div className="shortcuts-grid">
+            <span><kbd>Space</kbd> Play / pause</span>
+            <span><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> Scenarios</span>
+            <span><kbd>R</kbd> Restart</span>
+            <span><kbd>T</kbd> Theme</span>
+            <span><kbd>M</kbd> Sound</span>
+            <span><kbd>F</kbd> Expand</span>
+          </div>
           <div className="modal-links">
             <button
               className="tour-next"
               onClick={() => {
-                setOpen(false)
+                onOpenChange(false)
                 onStartTour()
               }}
             >
@@ -85,6 +106,8 @@ function App() {
   const pb = usePlayback()
   const [expanded, setExpanded] = useState(false)
   const [dark, setDark] = useState(false)
+  const [guideOpen, setGuideOpen] = useState(false)
+  const [soundOn, setSoundOn] = useState(() => sound.isEnabled())
   const [tourOpen, setTourOpen] = useState(() => shouldAutoOpenTour(pb.reduced))
   const [tourManual, setTourManual] = useState(false)
   const [inspectorTab, setInspectorTab] = useState<InspectorTab>('policies')
@@ -99,9 +122,35 @@ function App() {
     }
   }, [])
 
-  function toggleTheme() {
+  // Reflect live stream outcome in document title and favicon status dot
+  const { flags, outcome } = pb.stream
+  useEffect(() => {
+    const label = flags.length
+      ? 'Blocked'
+      : outcome === 'timeout'
+        ? 'Interrupted'
+        : outcome === 'finish'
+          ? 'Completed'
+          : 'Stream playground'
+    document.title = `Relay — ${label}`
+    const dot = flags.length ? '#fb4e92' : outcome === 'timeout' ? '#ff9f43' : outcome === 'finish' ? '#18cdb0' : null
+    const link = document.querySelector<HTMLLinkElement>('link[rel="icon"]')
+    if (link) link.href = statusIconHref(dot)
+  }, [flags.length, outcome])
+
+  const toggleSound = useCallback(() => {
+    setSoundOn((prev) => {
+      const next = !prev
+      sound.setEnabled(next)
+      if (next) sound.play('pass')
+      return next
+    })
+  }, [])
+
+  const toggleTheme = useCallback(() => {
     const next = !dark
     const root = document.documentElement
+    sound.play('theme')
 
     const apply = () => {
       flushSync(() => setDark(next))
@@ -131,18 +180,39 @@ function App() {
       }, 1250)
     }
     apply()
-  }
+  }, [dark, pb.reduced])
+
   useEffect(() => {
     function key(e: KeyboardEvent) {
-      if (e.key === 'Escape' && !e.defaultPrevented) setExpanded(false)
-      if (e.code === 'Space' && !e.repeat && e.target === document.body) {
+      if (e.isComposing || e.metaKey || e.ctrlKey || e.altKey) return
+      if (e.key === 'Escape' && !e.defaultPrevented) {
+        setExpanded(false)
+        return
+      }
+      if (guideOpen) return
+      const target = e.target as HTMLElement | null
+      if (target && (target.matches('input, textarea, select, [contenteditable]') || target.isContentEditable)) {
+        return
+      }
+      if (e.code === 'Space' && !e.repeat && target === document.body) {
         e.preventDefault()
         pb.send({ type: 'toggle' })
+        return
       }
+      if (e.repeat) return
+      const k = e.key.toLowerCase()
+      if (k === '1') pb.send({ type: 'start', id: 'safe' })
+      else if (k === '2') pb.send({ type: 'start', id: 'flagged' })
+      else if (k === '3') pb.send({ type: 'start', id: 'timeout' })
+      else if (k === 'r') pb.send({ type: 'seek', value: 0 })
+      else if (k === 't') toggleTheme()
+      else if (k === 'm') toggleSound()
+      else if (k === 'f') setExpanded((v) => !v)
+      else if (e.key === '?') setGuideOpen((v) => !v)
     }
     window.addEventListener('keydown', key)
     return () => window.removeEventListener('keydown', key)
-  }, [pb.send])
+  }, [pb.send, guideOpen, toggleTheme, toggleSound])
   return (
     <>
       <header className="mast">
@@ -158,6 +228,7 @@ function App() {
               ref={tourTriggerRef}
               className="tour-trigger"
               aria-label="Guided tour"
+              title="Guided tour"
               onClick={() => {
                 setExpanded(false)
                 setTourManual(true)
@@ -168,6 +239,8 @@ function App() {
               <span className="tour-trigger-label">Tour</span>
             </button>
             <Guide
+              open={guideOpen}
+              onOpenChange={setGuideOpen}
               pause={() => pb.send({ type: 'pause' })}
               onStartTour={() => {
                 setExpanded(false)
@@ -184,6 +257,7 @@ function App() {
               data-refract="circle"
               data-dark={dark ? 'true' : 'false'}
               onClick={toggleTheme}
+              title={dark ? 'Use light theme (T)' : 'Use dark theme (T)'}
               aria-label={dark ? 'Use light theme' : 'Use dark theme'}
             >
               <span className="theme-icons" aria-hidden="true">
@@ -195,7 +269,13 @@ function App() {
         </div>
       </header>
       <main data-expanded={expanded}>
-        <Player {...pb} expanded={expanded} onExpand={() => setExpanded(!expanded)} />
+        <Player
+          {...pb}
+          expanded={expanded}
+          onExpand={() => setExpanded(!expanded)}
+          soundOn={soundOn}
+          onToggleSound={toggleSound}
+        />
         <div className="wrap" hidden={expanded}>
           <div className="panels">
             <Conversation {...pb} />

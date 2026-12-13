@@ -272,8 +272,13 @@ export function Inspector({
           {events
             .slice()
             .reverse()
-            .map(({ frame, at }) => (
-              <button key={at} title="Seek to event" onClick={() => send({ type: 'seek', value: at })}>
+            .map(({ frame, at }, idx) => (
+              <button
+                key={at}
+                data-current={idx === 0 ? 'true' : 'false'}
+                title="Seek to event"
+                onClick={() => send({ type: 'seek', value: at })}
+              >
                 <time>{(at / 1000).toFixed(2)}s</time>
                 {describe(frame)}
               </button>

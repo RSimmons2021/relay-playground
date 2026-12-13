@@ -122,6 +122,7 @@
 .inspector .sdk-code {
   height: 155px;
   overflow: auto;
+  overscroll-behavior: contain;
   margin: 0;
   padding: 4px 0;
   font:

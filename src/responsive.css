@@ -47,7 +47,12 @@
   .lanes {
     font-size: 14px;
   }
+  .sound-toggle,
   .expand {
+    height: 44px;
+    width: 44px;
+  }
+  .tour-close {
     height: 44px;
     width: 44px;
   }
@@ -159,6 +164,7 @@
     height: 56px;
   }
   .reset,
+  .sound-toggle,
   .expand {
     margin: 0;
   }
@@ -219,6 +225,13 @@
   .transport {
     gap: 1px;
     width: 96%;
+  }
+  .transport .play,
+  .transport .reset,
+  .transport .sound-toggle,
+  .transport .expand {
+    width: 36px;
+    min-width: 36px;
   }
   .stage-meta,
   .lanes {

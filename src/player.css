@@ -397,6 +397,7 @@
 }
 .play,
 .reset,
+.sound-toggle,
 .expand,
 .speed {
   height: 36px;
@@ -405,8 +406,15 @@
 }
 .play,
 .reset,
+.sound-toggle,
 .expand {
   width: 36px;
+}
+.sound-toggle {
+  color: var(--muted);
+}
+.sound-toggle[aria-pressed='true'] {
+  color: var(--accent);
 }
 .play {
   background: var(--ink);
@@ -418,6 +426,7 @@
   }
 }
 .reset,
+.sound-toggle,
 .expand {
   margin-left: -10px;
 }
