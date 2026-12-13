@@ -1,18 +1,20 @@
 # Relay
 
+**Live playground → [https://relay-playground-seven.vercel.app](https://relay-playground-seven.vercel.app/)**
+
+[Open live demo](https://relay-playground-seven.vercel.app/) · [Policy violation (`#flagged`)](https://relay-playground-seven.vercel.app/#flagged) · [Timeout (`#timeout`)](https://relay-playground-seven.vercel.app/#timeout) · [Design notes](docs/design.md) · [Implementation review](docs/review.md)
+
 A stream playground for exploring what a customer sees when an AI reply is checked in batches. An independent design engineering study of the [White Circle Python SDK](https://github.com/whitecircle/whitecircle-python). All data is synthetic. No credentials or API calls are required.
 
-**[Open the playground](https://relay-playground-seven.vercel.app/)** · [Design notes](docs/design.md) · [Review the implementation](docs/review.md)
+[![Relay showing a completed refund reply, scrubber event ticks, and the policy/SDK inspector](docs/relay.png)](https://relay-playground-seven.vercel.app/)
 
-![Relay showing a completed refund reply and the three policy checks](docs/relay.png)
-
-The liquid stream follows the same timeline as the transcript. Use **Expand stream** to fill the window, then **Escape** to restore the conversation and inspector. With reduced motion enabled, the playground opens on the result.
+The liquid stream follows the same timeline as the transcript and CRT inspector. On first visit, a 4-step hand-drawn guided walkthrough steps through the checkpoint, withheld violation, timeout SDK check, and scrubber ticks (reopen anytime via **Tour**). Press `F` to expand the stream, `T` to switch themes, `M` to toggle opt-in sound, `1`–`3` to switch scenarios, `Space` to play/pause, or `?` for shortcuts. With reduced motion enabled, the playground opens on the settled result.
 
 ## Try it in 30 seconds
 
-1. Open [Timeout](https://relay-playground-seven.vercel.app/#timeout). The first sentence sounds complete, but the stream stopped before the return instructions arrived. Try the early timeout, then retry to see a fresh reply.
-2. Switch to [Policy violation](https://relay-playground-seven.vercel.app/#flagged). Expand **Personal information**. The event log gives the reason and chunk boundary without reproducing the withheld address.
-3. Select an earlier event to pause there. Move the timeline with the arrow keys, or press Space outside a control to toggle playback.
+1. Open the [live playground](https://relay-playground-seven.vercel.app/) and step through the 4-step hand-drawn tour (or jump straight to [Timeout](https://relay-playground-seven.vercel.app/#timeout) and open the **SDK** tab to see `reply.result.outcome == "timeout"` highlighted live).
+2. Switch to [Policy violation](https://relay-playground-seven.vercel.app/#flagged) (`2`). Expand **Personal information** or inspect the **Event log** — the stream halts at the flagged chunk boundary without ever releasing the withheld email address.
+3. Scrub across the color-coded timeline ticks, click any event to pause there, or press `M` to hear the subtle tactile sound cues synced to the center shield.
 
 The project began with [an SDK recipe that treated two outcomes alike](https://github.com/whitecircle/whitecircle-python/issues/9). The example uses the same passing prefix for both. Only the completion code can tell the interface whether to offer recovery.
 
