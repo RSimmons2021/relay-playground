@@ -143,4 +143,38 @@ test('user view orb blooms through an intermediate awakening frame and theme tog
   expect(hasRiseRule).toBe(true)
   await page.getByRole('button', { name: 'Use dark theme' }).click()
   await expect(page.locator('html')).toHaveClass(/dark/)
+  await page.getByRole('button', { name: 'Use light theme' }).click()
+  await expect(page.locator('html')).not.toHaveClass(/dark/)
+})
+
+test('policy accordion, speed popover, and copy icon expose smooth state transitions', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+
+  // Policy accordion starts hidden and expands smoothly in sync with its chevron
+  const policyTrigger = page.getByRole('button', { name: /Personal information/ })
+  const policyBody = page.locator('.policy').first().locator('.policy-body')
+  await expect(policyBody).toHaveAttribute('data-open', 'false')
+  await expect(policyBody).toBeHidden()
+  await policyTrigger.click()
+  await expect(policyBody).toHaveAttribute('data-open', 'true')
+  await expect(policyBody).toBeVisible()
+  await policyTrigger.click()
+  await expect(policyBody).toHaveAttribute('data-open', 'false')
+  await expect(policyBody).toBeHidden()
+
+  // Speed popover renders with an explicit transform-origin anchored by Radix
+  await page.getByRole('combobox', { name: 'Playback speed' }).click()
+  const speedList = page.locator('.speed-list')
+  await expect(speedList).toBeVisible()
+  const origin = await speedList.evaluate((el) => getComputedStyle(el).transformOrigin)
+  expect(origin).not.toBe('')
+  await page.keyboard.press('Escape')
+
+  // Copy reply flips data-copied state cleanly for icon crossfade
+  await page.getByRole('slider').press('End')
+  const copyBtn = page.getByRole('button', { name: 'Copy reply' })
+  await expect(copyBtn).toHaveAttribute('data-copied', 'false')
+  await copyBtn.click()
+  await expect(page.locator('.copy')).toHaveAttribute('data-copied', 'true')
 })

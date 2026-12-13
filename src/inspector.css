@@ -35,8 +35,34 @@
   gap: 4px;
   min-height: 35px;
 }
-.copy:hover {
-  color: var(--accent);
+.copy-icons {
+  position: relative;
+  width: 16px;
+  height: 16px;
+  display: grid;
+  place-items: center;
+}
+.copy-glyph,
+.check-glyph {
+  position: absolute;
+  transition:
+    opacity 150ms var(--ease-out),
+    transform 150ms var(--ease-out);
+}
+.copy[data-copied='false'] .copy-glyph,
+.copy[data-copied='true'] .check-glyph {
+  opacity: 1;
+  transform: scale(1);
+}
+.copy[data-copied='true'] .copy-glyph,
+.copy[data-copied='false'] .check-glyph {
+  opacity: 0;
+  transform: scale(0.9);
+}
+@media (hover: hover) and (pointer: fine) {
+  .copy:hover {
+    color: var(--accent);
+  }
 }
 .conversation {
   min-height: 244px;
@@ -112,6 +138,17 @@
   font-size: 14px;
   border-left: 2px solid;
   padding-left: 12px;
+  opacity: 1;
+  transform: translateY(0);
+  transition:
+    opacity 220ms var(--ease-out),
+    transform 220ms var(--ease-out);
+}
+@starting-style {
+  .notice {
+    opacity: 0;
+    transform: translateY(6px);
+  }
 }
 .notice span {
   display: flex;
@@ -133,8 +170,10 @@
   border: 1px solid var(--line);
   border-radius: 8px;
 }
-.notice button:hover {
-  background: var(--raised);
+@media (hover: hover) and (pointer: fine) {
+  .notice button:hover {
+    background: var(--raised);
+  }
 }
 .alternate {
   margin: 0 23px 20px;
@@ -177,17 +216,23 @@
   gap: 12px;
   min-height: 51px;
 }
-.policy button:hover,
-.log button:hover,
-.alternate:hover {
-  color: var(--accent);
+.policy button:active,
+.log button:active {
+  transform: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .policy button:hover,
+  .log button:hover,
+  .alternate:hover {
+    color: var(--accent);
+  }
 }
 .category,
 .chev {
   color: var(--muted);
 }
 .chev {
-  transition: transform 0.18s;
+  transition: transform 180ms var(--ease-out);
 }
 [aria-expanded='true'] .chev {
   transform: rotate(180deg);
@@ -212,6 +257,29 @@
 [data-kind='Incomplete'] {
   color: var(--warn);
   background: var(--wait);
+}
+.policy-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    grid-template-rows 200ms var(--ease-out),
+    opacity 180ms var(--ease-out),
+    visibility 0s linear 200ms;
+}
+.policy-body[data-open='true'] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  visibility: visible;
+  transition:
+    grid-template-rows 200ms var(--ease-out),
+    opacity 180ms var(--ease-out),
+    visibility 0s;
+}
+.policy-body-inner {
+  overflow: hidden;
+  min-height: 0;
 }
 .policy-info {
   margin: -4px 20px 17px 30px;
@@ -266,19 +334,37 @@ footer a:hover {
   background: #08091f66;
   backdrop-filter: blur(5px);
   z-index: 4;
+  opacity: 1;
+  transition: opacity 180ms var(--ease-out);
+}
+@starting-style {
+  .shade {
+    opacity: 0;
+  }
 }
 .modal {
   position: fixed;
   z-index: 5;
   left: 50%;
   top: 50%;
-  transform: translate(-50%, -50%);
+  transform: translate(-50%, -50%) scale(1);
+  transform-origin: center;
   background: var(--card);
   padding: 30px;
   width: min(490px, 92vw);
   max-height: 90dvh;
   overflow: auto;
   border-radius: 18px;
+  opacity: 1;
+  transition:
+    opacity 220ms var(--ease-out),
+    transform 220ms var(--ease-out);
+}
+@starting-style {
+  .modal {
+    opacity: 0;
+    transform: translate(-50%, -48%) scale(0.96);
+  }
 }
 .modal h2 {
   display: block;
@@ -309,6 +395,8 @@ footer a:hover {
   width: 44px;
   border-radius: 12px;
 }
-.modal button:hover {
-  background: var(--raised);
+@media (hover: hover) and (pointer: fine) {
+  .modal button:hover {
+    background: var(--raised);
+  }
 }

@@ -98,7 +98,7 @@ function App() {
       morphTimer.current = window.setTimeout(() => {
         root.classList.remove('theme-morph')
         morphTimer.current = null
-      }, 480)
+      }, 1050)
     }
     apply()
   }

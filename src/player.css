@@ -76,10 +76,9 @@
     inset 0 0 0 1px #ffffff5e,
     0 16px 38px -8px #26294a36;
   transition:
-    box-shadow 0.45s cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 0.35s ease,
-    color 0.35s ease,
-    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    box-shadow 260ms var(--ease-out),
+    border-color 260ms var(--ease-out),
+    color 260ms var(--ease-out);
 }
 .dark .checkpoint {
   border-color: #dce9ff52;
@@ -159,8 +158,10 @@
   padding: 0 13px 0 9px;
   width: min(680px, 92%);
 }
-.transport button:hover {
-  background: var(--hover);
+@media (hover: hover) and (pointer: fine) {
+  .transport button:hover {
+    background: var(--hover);
+  }
 }
 .play,
 .reset,
@@ -179,8 +180,10 @@
   background: var(--ink);
   color: var(--card);
 }
-.transport .play:hover {
-  background: var(--accent);
+@media (hover: hover) and (pointer: fine) {
+  .transport .play:hover {
+    background: var(--accent);
+  }
 }
 .reset,
 .expand {
@@ -233,6 +236,18 @@
   border: 1px solid var(--line);
   box-shadow: 0 6px 26px #0002;
   z-index: 10;
+  transform-origin: var(--radix-select-content-transform-origin);
+  opacity: 1;
+  transform: scale(1);
+  transition:
+    opacity 160ms var(--ease-out),
+    transform 160ms var(--ease-out);
+}
+@starting-style {
+  .speed-list {
+    opacity: 0;
+    transform: scale(0.96);
+  }
 }
 .speed-list [role='option'] {
   cursor: pointer;

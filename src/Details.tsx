@@ -1,5 +1,5 @@
 import * as Tabs from '@radix-ui/react-tabs'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   ArrowRight,
   Check,
@@ -24,9 +24,17 @@ import { policies, type Frame, type Projection } from './stream'
 
 function CopyReply({ text }: { text: string }) {
   const [label, setLabel] = useState('Copy reply')
+  const timer = useRef<number | null>(null)
+  useEffect(() => {
+    return () => {
+      if (timer.current !== null) window.clearTimeout(timer.current)
+    }
+  }, [])
+  const copied = label === 'Copied'
   return (
     <button
       className="copy"
+      data-copied={copied ? 'true' : 'false'}
       aria-label={label}
       title={label}
       onClick={async () => {
@@ -36,10 +44,17 @@ function CopyReply({ text }: { text: string }) {
         } catch {
           setLabel('Select text to copy')
         }
-        setTimeout(() => setLabel('Copy reply'), 1800)
+        if (timer.current !== null) window.clearTimeout(timer.current)
+        timer.current = window.setTimeout(() => {
+          setLabel('Copy reply')
+          timer.current = null
+        }, 1800)
       }}
     >
-      {label === 'Copied' ? <Check size={16} /> : <Copy size={16} />}
+      <span className="copy-icons" aria-hidden="true">
+        <Copy size={16} className="copy-glyph" />
+        <Check size={16} className="check-glyph" />
+      </span>
       <span role="status">{label === 'Copy reply' ? '' : label}</span>
     </button>
   )
@@ -152,12 +167,14 @@ export function PolicyList({ stream }: { stream: Projection }) {
               </span>
               <ChevronDown size={15} className="chev" />
             </button>
-            {open && (
-              <div className="policy-info">
-                {rule} {flagged && 'The last batch contained an email address.'}
-                {status === 'Incomplete' && 'The last batch has no verdict.'}
+            <div className="policy-body" data-open={open ? 'true' : 'false'} aria-hidden={!open}>
+              <div className="policy-body-inner">
+                <div className="policy-info">
+                  {rule} {flagged && 'The last batch contained an email address.'}
+                  {status === 'Incomplete' && 'The last batch has no verdict.'}
+                </div>
               </div>
-            )}
+            </div>
           </div>
         )
       })}
