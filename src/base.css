@@ -168,7 +168,7 @@ svg {
 .dark .conversation::before {
   opacity: 0.58;
 }
-/* Circular light/dark View Transition ripple expanding from the theme toggle */
+/* Light/dark View Transition rising up from underneath the screen */
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation: none;
@@ -176,17 +176,30 @@ svg {
 }
 ::view-transition-old(root) {
   z-index: 1;
+  animation: theme-recede 560ms cubic-bezier(0.32, 0.72, 0, 1) both;
 }
 ::view-transition-new(root) {
   z-index: 9999;
-  animation: theme-ripple 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: theme-rise 560ms cubic-bezier(0.32, 0.72, 0, 1) both;
 }
-@keyframes theme-ripple {
+@keyframes theme-rise {
   from {
-    clip-path: circle(0px at var(--tx, 92%) var(--ty, 44px));
+    clip-path: ellipse(125% 0% at 50% 102%);
+    transform: translateY(16px);
   }
   to {
-    clip-path: circle(var(--tr, 150vmax) at var(--tx, 92%) var(--ty, 44px));
+    clip-path: ellipse(155% 145% at 50% 102%);
+    transform: translateY(0);
+  }
+}
+@keyframes theme-recede {
+  from {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+  to {
+    transform: translateY(-10px) scale(0.992);
+    opacity: 0.78;
   }
 }
 .theme-morph #root,

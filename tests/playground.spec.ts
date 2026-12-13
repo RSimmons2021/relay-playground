@@ -98,7 +98,7 @@ test('the monitor surface follows the theme and the stream stays unobstructed', 
   await expect.poll(surface).toBe(light)
 })
 
-test('orbs react to pointer hover and drag, and glass specular tracks the pointer', async ({ page }) => {
+test('moving the pointer across the stage does not shift the paused liquid orbs', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   const slider = page.getByRole('slider')
   await slider.press('Home')
@@ -107,19 +107,15 @@ test('orbs react to pointer hover and drag, and glass specular tracks the pointe
   const canvasShot = () => page.locator('canvas').evaluate((c: HTMLCanvasElement) => c.toDataURL())
   const rest = await canvasShot()
 
-  // Move pointer near the model orb and drag gently
-  const startX = box.x + box.width * 0.19
-  const startY = box.y + box.height * 0.5
-  await page.mouse.move(startX, startY)
+  await page.mouse.move(box.x + box.width * 0.19, box.y + box.height * 0.5)
   await page.mouse.down()
   await page.mouse.move(box.x + box.width * 0.34, box.y + box.height * 0.34, { steps: 6 })
-  await expect.poll(async () => (await canvasShot()) !== rest).toBe(true)
-  const gx = await page.locator('.checkpoint').evaluate((el) => el.style.getPropertyValue('--gx'))
-  expect(gx).not.toBe('')
   await page.mouse.up()
+  await page.waitForTimeout(80)
+  expect(await canvasShot()).toBe(rest)
 })
 
-test('user view orb blooms through an intermediate awakening frame and theme toggle anchors the ripple', async ({
+test('user view orb blooms through an intermediate awakening frame and theme toggle rises from beneath', async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' })
@@ -134,9 +130,17 @@ test('user view orb blooms through an intermediate awakening frame and theme tog
   await slider.fill('3500')
   await expect.poll(async () => (await canvasShot()) !== waking).toBe(true)
 
-  // Theme toggle sets ripple origin coordinates and toggles dark state
+  // Verify the bottom-rising View Transition animation is wired and theme toggles cleanly
+  const hasRiseRule = await page.evaluate(() =>
+    Array.from(document.styleSheets).some((sheet) => {
+      try {
+        return Array.from(sheet.cssRules).some((rule) => rule.cssText.includes('theme-rise'))
+      } catch {
+        return false
+      }
+    }),
+  )
+  expect(hasRiseRule).toBe(true)
   await page.getByRole('button', { name: 'Use dark theme' }).click()
-  const tx = await page.evaluate(() => document.documentElement.style.getPropertyValue('--tx'))
-  expect(tx).toMatch(/^\d+px$/)
   await expect(page.locator('html')).toHaveClass(/dark/)
 })

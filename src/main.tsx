@@ -1,4 +1,4 @@
-import { StrictMode, useEffect, useRef, useState, type MouseEvent } from 'react'
+import { StrictMode, useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { flushSync } from 'react-dom'
 import * as Dialog from '@radix-ui/react-dialog'
@@ -69,16 +69,9 @@ function App() {
     }
   }, [])
 
-  function toggleTheme(e: MouseEvent<HTMLButtonElement>) {
+  function toggleTheme() {
     const next = !dark
     const root = document.documentElement
-    const rect = e.currentTarget.getBoundingClientRect()
-    const x = rect.width ? rect.left + rect.width / 2 : window.innerWidth - 36
-    const y = rect.height ? rect.top + rect.height / 2 : 45
-    const r = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y))
-    root.style.setProperty('--tx', `${Math.round(x)}px`)
-    root.style.setProperty('--ty', `${Math.round(y)}px`)
-    root.style.setProperty('--tr', `${Math.ceil(r)}px`)
 
     const apply = () => {
       flushSync(() => setDark(next))
@@ -89,7 +82,13 @@ function App() {
       startViewTransition?: (cb: () => void) => { finished: Promise<void> }
     }
     if (!pb.reduced && typeof doc.startViewTransition === 'function') {
-      doc.startViewTransition(apply)
+      root.dataset.themeTransition = 'rise'
+      const transition = doc.startViewTransition(apply)
+      transition.finished
+        .catch(() => {})
+        .finally(() => {
+          if (root.dataset.themeTransition === 'rise') delete root.dataset.themeTransition
+        })
       return
     }
 

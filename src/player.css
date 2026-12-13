@@ -2,14 +2,6 @@
   position: relative;
   height: max(327px, calc(100svh - var(--header) - 395px));
   --signal: var(--good);
-  touch-action: pan-y;
-}
-.stage.can-grab {
-  cursor: grab;
-}
-.stage.grabbing {
-  cursor: grabbing;
-  user-select: none;
 }
 [data-expanded='true'] .stage {
   height: max(320px, calc(100svh - var(--header) - 100px));

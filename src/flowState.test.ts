@@ -1,4 +1,4 @@
-import { InteractiveRig, OrbField } from './liquid'
+import { OrbField } from './liquid'
 import { expect, test } from 'vitest'
 import { flowState } from './flowState'
 import { readStream, scenarios, type Scenario } from './stream'
@@ -81,32 +81,4 @@ test('optical glass refraction bends light inside the lens while preserving pixe
     }
   }
   expect(changed).toBeGreaterThan(20)
-})
-
-test('interactive orb rig responds to cursor pull, grab-and-fling, and settles cleanly when idle', () => {
-  const rig = new InteractiveRig()
-  expect(rig.isSettled()).toBe(true)
-
-  // Hover near the model orb pulls it smoothly toward the pointer
-  rig.cursor = { x: 0.34, y: 0.32 }
-  for (let i = 0; i < 12; i++) rig.step(0.016, false)
-  const model = rig.byId('model')
-  expect(model.ox).toBeGreaterThan(0.01)
-  expect(model.oy).toBeLessThan(-0.01)
-  expect(rig.isSettled()).toBe(false)
-
-  // Grab and fling transfers velocity to the node
-  const grabbed = rig.startGrab(model.homeX + model.ox, model.homeY + model.oy, 100)
-  expect(grabbed?.id).toBe('model')
-  rig.moveGrab(0.45, 0.42, 132)
-  rig.step(0.016, false)
-  rig.releaseGrab()
-  expect(Math.hypot(model.vx, model.vy)).toBeGreaterThan(0.1)
-
-  // Leaving the stage allows the spring rig to settle back to exact zero
-  rig.cursor = null
-  for (let i = 0; i < 400; i++) rig.step(0.02, false)
-  expect(rig.isSettled()).toBe(true)
-  expect(model.ox).toBe(0)
-  expect(model.oy).toBe(0)
 })
