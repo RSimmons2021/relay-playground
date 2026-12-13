@@ -27,7 +27,7 @@ const options: [Scenario, string, LucideIcon][] = [
 ]
 export function Picker({ state, send }: Playback) {
   return (
-    <div className="scenarios" role="group" aria-label="Simulation scenario">
+    <div className="scenarios" data-refract="pill" role="group" aria-label="Simulation scenario">
       {options.map(([id, name, Icon]) => (
         <button
           key={id}
@@ -84,7 +84,12 @@ export function Player({
           </span>
         </div>
         <Flow stream={stream} state={state} events={events} reduced={reduced} />
-        <div className="checkpoint" aria-hidden="true">
+        <div
+          className="checkpoint"
+          data-refract="circle"
+          data-released={released > 0 ? 'true' : 'false'}
+          aria-hidden="true"
+        >
           <Checkpoint size={34} strokeWidth={1.65} />
         </div>
         <div className="lanes">
@@ -93,7 +98,7 @@ export function Player({
           <span>User view</span>
         </div>
       </div>
-      <div className="transport">
+      <div className="transport" data-refract="pill">
         <button className="play" aria-label={toggle} title={toggle} onClick={() => send({ type: 'toggle' })}>
           {playing ? (
             <Pause size={15} fill="currentColor" />

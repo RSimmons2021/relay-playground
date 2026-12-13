@@ -49,7 +49,7 @@ export function Conversation({ stream, state, send }: Playback) {
   const { text, outcome, pending } = stream
   const timeout = outcome === 'timeout'
   return (
-    <section className="panel conversation" aria-label="Conversation">
+    <section className="panel conversation" data-refract="panel" aria-label="Conversation">
       <div className="panel-head">
         <h2>
           <MessageSquare size={17} />

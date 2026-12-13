@@ -1,5 +1,6 @@
-import { StrictMode, useEffect, useState } from 'react'
+import { StrictMode, useEffect, useRef, useState, type MouseEvent } from 'react'
 import { createRoot } from 'react-dom/client'
+import { flushSync } from 'react-dom'
 import * as Dialog from '@radix-ui/react-dialog'
 import { ArrowUpRight, BookOpen, FlaskConical, Moon, Sun, X } from 'lucide-react'
 import { Player, Picker } from './Player'
@@ -58,9 +59,50 @@ function App() {
   const pb = usePlayback()
   const [expanded, setExpanded] = useState(false)
   const [dark, setDark] = useState(false)
+  const morphTimer = useRef<number | null>(null)
   useEffect(() => {
     document.documentElement.classList.toggle('dark', dark)
   }, [dark])
+  useEffect(() => {
+    return () => {
+      if (morphTimer.current !== null) window.clearTimeout(morphTimer.current)
+    }
+  }, [])
+
+  function toggleTheme(e: MouseEvent<HTMLButtonElement>) {
+    const next = !dark
+    const root = document.documentElement
+    const rect = e.currentTarget.getBoundingClientRect()
+    const x = rect.width ? rect.left + rect.width / 2 : window.innerWidth - 36
+    const y = rect.height ? rect.top + rect.height / 2 : 45
+    const r = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y))
+    root.style.setProperty('--tx', `${Math.round(x)}px`)
+    root.style.setProperty('--ty', `${Math.round(y)}px`)
+    root.style.setProperty('--tr', `${Math.ceil(r)}px`)
+
+    const apply = () => {
+      flushSync(() => setDark(next))
+      root.classList.toggle('dark', next)
+    }
+
+    const doc = document as Document & {
+      startViewTransition?: (cb: () => void) => { finished: Promise<void> }
+    }
+    if (!pb.reduced && typeof doc.startViewTransition === 'function') {
+      doc.startViewTransition(apply)
+      return
+    }
+
+    if (!pb.reduced) {
+      root.classList.add('theme-morph')
+      if (morphTimer.current !== null) window.clearTimeout(morphTimer.current)
+      morphTimer.current = window.setTimeout(() => {
+        root.classList.remove('theme-morph')
+        morphTimer.current = null
+      }, 480)
+    }
+    apply()
+  }
   useEffect(() => {
     function key(e: KeyboardEvent) {
       if (e.key === 'Escape' && !e.defaultPrevented) setExpanded(false)
@@ -90,10 +132,15 @@ function App() {
             </a>
             <button
               className="theme"
-              onClick={() => setDark(!dark)}
+              data-refract="circle"
+              data-dark={dark ? 'true' : 'false'}
+              onClick={toggleTheme}
               aria-label={dark ? 'Use light theme' : 'Use dark theme'}
             >
-              {dark ? <Sun size={18} /> : <Moon size={18} />}
+              <span className="theme-icons" aria-hidden="true">
+                <Sun size={18} className="theme-sun" />
+                <Moon size={18} className="theme-moon" />
+              </span>
             </button>
           </nav>
         </div>

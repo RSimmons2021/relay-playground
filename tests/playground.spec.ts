@@ -97,3 +97,46 @@ test('the monitor surface follows the theme and the stream stays unobstructed', 
   await page.getByRole('button', { name: 'Use light theme' }).click()
   await expect.poll(surface).toBe(light)
 })
+
+test('orbs react to pointer hover and drag, and glass specular tracks the pointer', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  const slider = page.getByRole('slider')
+  await slider.press('Home')
+  const stage = page.locator('.stage')
+  const box = (await stage.boundingBox())!
+  const canvasShot = () => page.locator('canvas').evaluate((c: HTMLCanvasElement) => c.toDataURL())
+  const rest = await canvasShot()
+
+  // Move pointer near the model orb and drag gently
+  const startX = box.x + box.width * 0.19
+  const startY = box.y + box.height * 0.5
+  await page.mouse.move(startX, startY)
+  await page.mouse.down()
+  await page.mouse.move(box.x + box.width * 0.34, box.y + box.height * 0.34, { steps: 6 })
+  await expect.poll(async () => (await canvasShot()) !== rest).toBe(true)
+  const gx = await page.locator('.checkpoint').evaluate((el) => el.style.getPropertyValue('--gx'))
+  expect(gx).not.toBe('')
+  await page.mouse.up()
+})
+
+test('user view orb blooms through an intermediate awakening frame and theme toggle anchors the ripple', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  const slider = page.getByRole('slider')
+  const canvasShot = () => page.locator('canvas').evaluate((c: HTMLCanvasElement) => c.toDataURL())
+
+  await slider.fill('1400')
+  const dormant = await canvasShot()
+  await slider.fill('2250')
+  await expect.poll(async () => (await canvasShot()) !== dormant).toBe(true)
+  const waking = await canvasShot()
+  await slider.fill('3500')
+  await expect.poll(async () => (await canvasShot()) !== waking).toBe(true)
+
+  // Theme toggle sets ripple origin coordinates and toggles dark state
+  await page.getByRole('button', { name: 'Use dark theme' }).click()
+  const tx = await page.evaluate(() => document.documentElement.style.getPropertyValue('--tx'))
+  expect(tx).toMatch(/^\d+px$/)
+  await expect(page.locator('html')).toHaveClass(/dark/)
+})

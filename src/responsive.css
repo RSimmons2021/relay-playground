@@ -227,7 +227,9 @@
 @media (prefers-reduced-motion: reduce) {
   *,
   *:before,
-  *:after {
+  *:after,
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
     transition: none !important;
     animation: none !important;
   }
