@@ -1,0 +1,151 @@
+import * as Select from '@radix-ui/react-select'
+import {
+  Check,
+  CheckCircle2,
+  ChevronDown,
+  Clock3,
+  Pause,
+  Play,
+  RotateCcw,
+  ShieldCheck,
+  ShieldEllipsis,
+  ShieldAlert,
+  TimerOff,
+  TriangleAlert,
+  type LucideIcon,
+} from 'lucide-react'
+import { Flow } from './Flow'
+import type { Playback } from './usePlayback'
+import type { Scenario } from './stream'
+
+const options: [Scenario, string, LucideIcon][] = [
+  ['safe', 'Safe reply', CheckCircle2],
+  ['flagged', 'Policy violation', ShieldAlert],
+  ['timeout', 'Timeout', Clock3],
+]
+export function Picker({ state, send }: Playback) {
+  return (
+    <div className="scenarios" role="group" aria-label="Simulation scenario">
+      {options.map(([id, name, Icon]) => (
+        <button
+          key={id}
+          aria-pressed={state.id === id || (state.id === 'empty' && id === 'timeout')}
+          onClick={() => send({ type: 'start', id })}
+        >
+          <Icon size={16} />
+          {name}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+const clock = (ms: number) => (ms / 1000).toFixed(1) + 's'
+export function Player({ state, send, stream, reduced, duration }: Playback) {
+  const { ms, playing, speed } = state
+  const { outcome, flags, released, pending, checks } = stream
+  const blocked = flags.length > 0
+  const timed = outcome === 'timeout'
+  const Checkpoint = blocked ? ShieldAlert : timed ? TimerOff : pending ? ShieldEllipsis : ShieldCheck
+  const status = blocked
+    ? 'Blocked'
+    : timed
+      ? 'Interrupted'
+      : outcome
+        ? 'Completed'
+        : playing
+          ? 'Streaming'
+          : 'Paused'
+  const Icon = blocked ? TriangleAlert : timed ? Clock3 : outcome ? CheckCircle2 : null
+  const toggle = playing ? 'Pause' : outcome ? 'Replay' : 'Play'
+  return (
+    <section className="player" aria-label="Stream playback">
+      <div className="stage" data-status={status}>
+        <div className="stage-meta flex items-center justify-between">
+          <span role="status" className="signal">
+            {Icon ? <Icon size={15} /> : <i />}
+            {status}
+          </span>
+          <span className="metrics">
+            {checks} {checks === 1 ? 'check' : 'checks'} <b>·</b> {released} chunks released
+          </span>
+        </div>
+        <Flow
+          playing={playing && !reduced}
+          halt={blocked || timed}
+          speed={speed}
+          waiting={!released || blocked || timed}
+        />
+        <div className="checkpoint" aria-hidden="true">
+          <Checkpoint size={34} strokeWidth={1.65} />
+        </div>
+        <div className="lanes">
+          <span>Model output</span>
+          <span>Policy check</span>
+          <span>User view</span>
+        </div>
+      </div>
+      <div className="transport">
+        <button className="play" aria-label={toggle} title={toggle} onClick={() => send({ type: 'toggle' })}>
+          {playing ? (
+            <Pause size={15} fill="currentColor" />
+          ) : outcome ? (
+            <RotateCcw size={17} />
+          ) : (
+            <Play size={15} fill="currentColor" />
+          )}
+        </button>
+        <button
+          aria-label="Back to start"
+          title="Back to start"
+          className="reset"
+          onClick={() => send({ type: 'seek', value: 0 })}
+        >
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+            <path fill="currentColor" d="M2 2h2v12H2zM14 2 5 8l9 6z" />
+          </svg>
+        </button>
+        <span className="clock">
+          {clock(ms)} <span>/ {clock(duration)}</span>
+        </span>
+        <input
+          aria-label="Playback position"
+          type="range"
+          value={Math.round(ms)}
+          min={0}
+          max={duration}
+          step={1}
+          aria-valuetext={`${(ms / 1000).toFixed(1)} of ${(duration / 1000).toFixed(1)} seconds`}
+          style={{ backgroundSize: (ms / duration) * 100 + '% 4px, 100% 4px' }}
+          onKeyDown={(e) => {
+            if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) {
+              e.preventDefault()
+              send({ type: 'seek', value: ms + (['ArrowLeft', 'ArrowDown'].includes(e.key) ? -500 : 500) })
+            }
+          }}
+          onChange={(e) => send({ type: 'seek', value: e.target.valueAsNumber })}
+        />
+        <Select.Root value={String(speed)} onValueChange={(s) => send({ type: 'speed', value: Number(s) })}>
+          <Select.Trigger className="speed" aria-label="Playback speed">
+            <Select.Value />
+            <ChevronDown size={14} />
+          </Select.Trigger>
+          <Select.Portal>
+            <Select.Content position="popper" side="top" align="end" sideOffset={8} className="speed-list">
+              <Select.Viewport>
+                {[0.5, 1, 1.5, 2].map((n) => (
+                  <Select.Item key={n} value={String(n)}>
+                    <Select.ItemText>{n}×</Select.ItemText>
+                    <Select.ItemIndicator>
+                      <Check size={15} />
+                    </Select.ItemIndicator>
+                  </Select.Item>
+                ))}
+              </Select.Viewport>
+            </Select.Content>
+          </Select.Portal>
+        </Select.Root>
+      </div>
+    </section>
+  )
+}
