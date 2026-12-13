@@ -213,18 +213,28 @@ export function Flow({
       frame = requestAnimationFrame(loop)
     }
 
-    const resize = new ResizeObserver(() => {
-      const ratio = min(1, 360 / max(1, max(el.clientWidth, el.clientHeight)))
+    const syncAndDraw = () => {
+      const cw = el.clientWidth
+      const ch = el.clientHeight
+      if (cw <= 0 || ch <= 0) return
+      const ratio = min(1, 360 / max(1, max(cw, ch)))
+      const nextW = max(1, Math.round(cw * ratio))
+      const nextH = max(1, Math.round(ch * ratio))
       scale = ratio
-      el.width = max(1, Math.round(el.clientWidth * ratio))
-      el.height = max(1, Math.round(el.clientHeight * ratio))
-      surface = new OrbField(el.width, el.height)
-      pixels = ctx.createImageData(el.width, el.height)
-      refractBuf = new Uint8ClampedArray(pixels.data.length)
+      if (!surface || el.width !== nextW || el.height !== nextH) {
+        el.width = nextW
+        el.height = nextH
+        surface = new OrbField(nextW, nextH)
+        pixels = ctx.createImageData(nextW, nextH)
+        refractBuf = new Uint8ClampedArray(pixels.data.length)
+      }
       stageHeight = stage.clientHeight * ratio
       glassRects = collectGlassRects(el)
       draw(performance.now())
-    })
+    }
+
+    syncAndDraw()
+    const resize = new ResizeObserver(syncAndDraw)
     resize.observe(el)
     window.addEventListener('resize', refreshGlass, { passive: true })
     window.addEventListener('scroll', refreshGlass, { passive: true })
