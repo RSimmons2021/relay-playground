@@ -1,0 +1,226 @@
+@media (max-width: 950px) {
+  .intro {
+    align-items: start;
+    flex-direction: column;
+    margin: 28px 0 20px;
+  }
+  .panels {
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  .policy-list {
+    padding: 0 14px;
+  }
+  .panel-head {
+    gap: 20px;
+    padding: 0 16px;
+  }
+  .chat {
+    padding: 18px 16px;
+  }
+  .policy button {
+    gap: 8px;
+  }
+}
+@media (max-width: 800px) {
+  .panels {
+    grid-template-columns: 1fr;
+    margin-top: 16px;
+  }
+  .conversation {
+    min-height: 0;
+  }
+  .stage {
+    height: 210px;
+  }
+  .checkpoint {
+    height: 62px;
+  }
+  .checkpoint svg {
+    width: 29px;
+  }
+  .scenarios button {
+    min-height: 44px;
+  }
+  .theme,
+  .guide,
+  .github,
+  .copy,
+  .notice button,
+  .alternate,
+  .log button,
+  .speed-list [role='option'] {
+    min-height: 44px;
+  }
+  .play,
+  .reset,
+  .transport input,
+  .speed {
+    height: 44px;
+  }
+  .reset,
+  .play,
+  .copy {
+    min-width: 44px;
+  }
+  .lanes {
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+}
+@media (max-width: 560px) {
+  .wrap {
+    width: calc(100% - 32px);
+  }
+  .mast .wrap {
+    height: 60px;
+  }
+  .brand {
+    font-size: 21px;
+    gap: 7px;
+  }
+  .brand img {
+    width: 28px;
+  }
+  nav {
+    font-size: 13px;
+    gap: 15px;
+  }
+  .theme {
+    width: 44px;
+    padding: 0;
+    border: 0;
+    margin: 0 -10px;
+  }
+  .github {
+    gap: 2px;
+  }
+  .guide {
+    gap: 5px;
+  }
+  .intro {
+    gap: 17px;
+    margin: 22px 0 14px;
+  }
+  .intro p {
+    font-size: 14px;
+  }
+  .scenarios {
+    width: 100%;
+    gap: 0;
+  }
+  .scenarios button {
+    flex: auto;
+    white-space: nowrap;
+    padding: 0 5px;
+    font-size: 13px;
+    gap: 5px;
+  }
+  .scenarios svg {
+    width: 14px;
+  }
+  .stage {
+    height: 184px;
+  }
+  .stage-meta {
+    inset: 15px 15px auto;
+    font-size: 10px;
+  }
+  .signal {
+    font-size: 12px;
+    gap: 5px;
+  }
+  .checkpoint {
+    height: 50px;
+  }
+  .checkpoint svg {
+    width: 24px;
+  }
+  .lanes {
+    font-size: 10px;
+    bottom: 16px;
+  }
+  .stage canvas {
+    height: 90%;
+    top: 5%;
+  }
+  .transport {
+    gap: 10px;
+    height: 62px;
+    padding: 0 12px;
+  }
+  .reset {
+    margin: 0 -9px;
+  }
+  .clock {
+    font-size: 10px;
+  }
+  .speed {
+    min-width: 48px;
+    gap: 3px;
+    font-size: 12px;
+  }
+  .player {
+    border-radius: 15px;
+  }
+  .chat {
+    font-size: 14px;
+  }
+  .panel-head h2,
+  .panel-head [role='tab'] {
+    font-size: 14px;
+  }
+  .panel-head {
+    height: 53px;
+    gap: 22px;
+  }
+  .policy button {
+    font-size: 13px;
+    min-height: 60px;
+  }
+  .policy-info {
+    font-size: 13px;
+  }
+  .result {
+    font-size: 11px;
+    padding: 4px 7px;
+  }
+  .summary {
+    padding: 11px 16px;
+    font-size: 12px;
+  }
+  footer {
+    flex-direction: column;
+    gap: 8px;
+    padding-top: 18px;
+    font-size: 12px;
+  }
+}
+@media (max-width: 370px) {
+  .scenarios svg,
+  .guide svg,
+  .github svg,
+  .reset,
+  .category {
+    display: none;
+  }
+  .policy button {
+    gap: 4px;
+  }
+  .intro p {
+    font-size: 13px;
+  }
+  .stage-meta {
+    font-size: 9px;
+  }
+  nav {
+    gap: 11px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *:before,
+  *:after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
