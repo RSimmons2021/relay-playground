@@ -2,18 +2,22 @@ import { StrictMode, useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { flushSync } from 'react-dom'
 import * as Dialog from '@radix-ui/react-dialog'
-import { ArrowUpRight, BookOpen, FlaskConical, Moon, Sun, X } from 'lucide-react'
+import { ArrowUpRight, BookOpen, FlaskConical, Moon, PenTool, Sun, X } from 'lucide-react'
 import { Player, Picker } from './Player'
 import { Conversation, Inspector } from './Details'
+import { Walkthrough, type InspectorTab } from './Walkthrough'
 import { usePlayback } from './usePlayback'
 import './style.css'
 
 const repo = 'https://github.com/RSimmons2021/relay-playground'
-function Guide({ pause }: { pause: () => void }) {
+function Guide({ pause, onStartTour }: { pause: () => void; onStartTour: () => void }) {
+  const [open, setOpen] = useState(false)
   return (
     <Dialog.Root
-      onOpenChange={(open) => {
-        if (open) pause()
+      open={open}
+      onOpenChange={(next) => {
+        setOpen(next)
+        if (next) pause()
       }}
     >
       <Dialog.Trigger className="guide">
@@ -46,9 +50,21 @@ function Guide({ pause }: { pause: () => void }) {
             Choose an event or drag the playhead. Use the arrow keys on the timeline for half-second steps.
             Press Space outside the controls to play or pause.
           </p>
-          <a href={repo + '/blob/main/docs/design.md'} target="_blank" rel="noreferrer">
-            Read the design notes <ArrowUpRight size={15} />
-          </a>
+          <div className="modal-links">
+            <button
+              className="tour-next"
+              onClick={() => {
+                setOpen(false)
+                onStartTour()
+              }}
+            >
+              <PenTool size={14} />
+              Start guided tour
+            </button>
+            <a href={repo + '/blob/main/docs/design.md'} target="_blank" rel="noreferrer">
+              Read the design notes <ArrowUpRight size={15} />
+            </a>
+          </div>
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>
@@ -59,6 +75,9 @@ function App() {
   const pb = usePlayback()
   const [expanded, setExpanded] = useState(false)
   const [dark, setDark] = useState(false)
+  const [tourOpen, setTourOpen] = useState(false)
+  const [inspectorTab, setInspectorTab] = useState<InspectorTab>('policies')
+  const tourTriggerRef = useRef<HTMLButtonElement>(null)
   const morphTimer = useRef<number | null>(null)
   useEffect(() => {
     document.documentElement.classList.toggle('dark', dark)
@@ -124,7 +143,25 @@ function App() {
           </div>
           <Picker {...pb} />
           <nav className="flex items-center">
-            <Guide pause={() => pb.send({ type: 'pause' })} />
+            <button
+              ref={tourTriggerRef}
+              className="tour-trigger"
+              aria-label="Guided tour"
+              onClick={() => {
+                setExpanded(false)
+                setTourOpen(true)
+              }}
+            >
+              <PenTool size={15} />
+              <span className="tour-trigger-label">Tour</span>
+            </button>
+            <Guide
+              pause={() => pb.send({ type: 'pause' })}
+              onStartTour={() => {
+                setExpanded(false)
+                setTourOpen(true)
+              }}
+            />
             <a className="github" href={repo} target="_blank" rel="noreferrer">
               GitHub
               <ArrowUpRight size={15} />
@@ -149,7 +186,7 @@ function App() {
         <div className="wrap" hidden={expanded}>
           <div className="panels">
             <Conversation {...pb} />
-            <Inspector {...pb} />
+            <Inspector {...pb} tab={inspectorTab} onTabChange={setInspectorTab} />
           </div>
           <footer>
             <span>
@@ -169,6 +206,17 @@ function App() {
           </footer>
         </div>
       </main>
+      <Walkthrough
+        open={tourOpen}
+        dark={dark}
+        reduced={pb.reduced}
+        send={pb.send}
+        onTabChange={setInspectorTab}
+        onClose={() => {
+          setTourOpen(false)
+          tourTriggerRef.current?.focus()
+        }}
+      />
     </>
   )
 }

@@ -123,9 +123,9 @@
   height: 155px;
   overflow: auto;
   margin: 0;
-  padding: 6px 0;
+  padding: 4px 0;
   font:
-    15.5px/1.38 VT323,
+    15px/1.18 VT323,
     Mono,
     monospace;
   scrollbar-color: var(--muted) transparent;

@@ -221,8 +221,20 @@ export function activeSdkLines(events: { frame: Frame }[], stream: Projection): 
   return [1]
 }
 
-export function Inspector({ stream, events, send }: Playback) {
-  const [tab, setTab] = useState('policies')
+export function Inspector({
+  stream,
+  events,
+  send,
+  tab: controlledTab,
+  onTabChange,
+}: Playback & { tab?: 'policies' | 'events' | 'sdk'; onTabChange?: (tab: 'policies' | 'events' | 'sdk') => void }) {
+  const [innerTab, setInnerTab] = useState<'policies' | 'events' | 'sdk'>('policies')
+  const tab = controlledTab ?? innerTab
+  const setTab = (next: string) => {
+    const val = (next === 'events' || next === 'sdk' ? next : 'policies') as 'policies' | 'events' | 'sdk'
+    if (onTabChange) onTabChange(val)
+    else setInnerTab(val)
+  }
   const highlighted = activeSdkLines(events, stream)
   const outcomeLabel = stream.outcome ? `"${stream.outcome}"` : 'None'
   return (

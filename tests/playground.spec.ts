@@ -196,3 +196,50 @@ test('scrubber event ticks and live-synced SDK tab reflect scenario outcomes', a
   await page.getByRole('slider').press('End')
   await expect(page.locator('.sdk-line[data-active="true"]').first()).toContainText('outcome == "timeout"')
 })
+
+test('hand-drawn guided walkthrough steps through live scenarios, draws ink strokes, and passes axe', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  const trigger = page.getByRole('button', { name: 'Guided tour' })
+  await trigger.click()
+
+  const card = page.getByRole('dialog', { name: 'Every token clears this checkpoint' })
+  await expect(card).toBeVisible()
+  // Wait for hand-drawn ink strokes to paint onto the overlay canvas
+  await expect
+    .poll(async () =>
+      page.locator('.tour-canvas').evaluate((c: HTMLCanvasElement) => {
+        const ctx = c.getContext('2d')!
+        const data = ctx.getImageData(0, 0, c.width, c.height).data
+        let painted = 0
+        for (let i = 3; i < data.length; i += 16) if (data[i] > 20) painted++
+        return painted
+      }),
+    )
+    .toBeGreaterThan(20)
+
+  // WCAG AA check while tour card is open
+  const { violations } = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+    .analyze()
+  expect(violations).toEqual([])
+
+  // Step 2: Policy violation
+  await page.getByRole('button', { name: 'Next' }).click()
+  await expect(page.getByRole('heading', { name: 'Violations halt before the customer' })).toBeVisible()
+  await expect(page.getByText('Reply stopped')).toBeVisible()
+
+  // Step 3: Timeout + live-synced SDK tab
+  await page.getByRole('button', { name: 'Next' }).click()
+  await expect(page.getByRole('heading', { name: 'Only outcome distinguishes timeout' })).toBeVisible()
+  await expect(page.getByRole('tab', { name: 'SDK' })).toHaveAttribute('aria-selected', 'true')
+  await expect(page.locator('.sdk-line[data-active="true"]').first()).toContainText('outcome == "timeout"')
+
+  // Step 4 -> finish returns focus to trigger
+  await page.getByRole('button', { name: 'Next' }).click()
+  await expect(page.getByRole('heading', { name: 'Scrub every decision boundary' })).toBeVisible()
+  await page.getByRole('button', { name: 'Start exploring' }).click()
+  await expect(page.locator('.tour-layer')).toHaveCount(0)
+  await expect(trigger).toBeFocused()
+})
