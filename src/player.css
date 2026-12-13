@@ -204,9 +204,45 @@
 .clock span {
   color: var(--muted);
 }
+.scrubber {
+  position: relative;
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  align-items: center;
+}
+.scrubber-ticks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.scrubber-tick {
+  position: absolute;
+  top: 50%;
+  width: 3px;
+  height: 11px;
+  border-radius: 99px;
+  transform: translate(-50%, -50%);
+  opacity: 0.42;
+  background: var(--mint);
+  transition: opacity 180ms var(--ease-out);
+}
+.scrubber-tick[data-kind='flag'] {
+  background: var(--bad);
+  height: 13px;
+}
+.scrubber-tick[data-kind='timeout'] {
+  background: var(--warn);
+  height: 13px;
+}
+.scrubber-tick[data-reached='true'] {
+  opacity: 0.95;
+}
 .transport input {
+  position: relative;
   appearance: none;
   min-width: 0;
+  width: 100%;
   flex: 1;
   height: 32px;
   cursor: pointer;

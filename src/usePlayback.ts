@@ -87,8 +87,9 @@ export function usePlayback() {
     }, 50)
     return () => clearInterval(timer)
   }, [playing, generation])
-  const events = scenarios[id].filter((e) => e.at <= ms)
+  const timeline = scenarios[id]
+  const events = timeline.filter((e) => e.at <= ms)
   const stream = readStream(events.map((e) => e.frame))
-  return { state, send, events, stream, reduced, duration: length(id) }
+  return { state, send, events, timeline, stream, reduced, duration: length(id) }
 }
 export type Playback = ReturnType<typeof usePlayback>

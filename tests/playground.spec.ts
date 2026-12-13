@@ -178,3 +178,21 @@ test('policy accordion, speed popover, and copy icon expose smooth state transit
   await copyBtn.click()
   await expect(page.locator('.copy')).toHaveAttribute('data-copied', 'true')
 })
+
+test('scrubber event ticks and live-synced SDK tab reflect scenario outcomes', async ({ page }) => {
+  // Safe reply shows 5 passing check ticks on the scrubber
+  await expect(page.locator('.scrubber-tick[data-kind="pass"]')).toHaveCount(5)
+
+  // Switch to Policy violation -> scrubber has a flag tick and SDK tab highlights flagged branch
+  await page.getByRole('button', { name: 'Policy violation' }).click()
+  await expect(page.locator('.scrubber-tick[data-kind="flag"]')).toHaveCount(1)
+  await page.getByRole('slider').press('End')
+  await page.getByRole('tab', { name: 'SDK' }).click()
+  await expect(page.locator('.sdk-line[data-active="true"]').first()).toContainText('outcome == "flagged"')
+
+  // Switch to Timeout -> scrubber has a timeout tick and SDK tab highlights retry branch
+  await page.getByRole('button', { name: 'Timeout', exact: true }).click()
+  await expect(page.locator('.scrubber-tick[data-kind="timeout"]')).toHaveCount(1)
+  await page.getByRole('slider').press('End')
+  await expect(page.locator('.sdk-line[data-active="true"]').first()).toContainText('outcome == "timeout"')
+})

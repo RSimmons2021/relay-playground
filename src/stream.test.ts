@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { activeSdkLines } from './Details'
 import { readStream, scenarios, type Frame } from './stream'
 
 const prefix: Frame[] = [
@@ -68,5 +69,17 @@ describe('customer projection of a stream', () => {
       expect(readStream(trace.slice(0, i).map((x) => x.frame)).text).not.toContain('example.org')
     }
     expect(readStream(trace.map((x) => x.frame)).flags[0].name).toBe('Personal information')
+  })
+  it('syncs highlighted SDK lines to ready, append, pass, flag, timeout, and finish', () => {
+    const at = (id: keyof typeof scenarios, ms: number) => {
+      const ev = scenarios[id].filter((e) => e.at <= ms)
+      return activeSdkLines(ev, readStream(ev.map((e) => e.frame)))
+    }
+    expect(at('safe', 0)).toEqual([0])
+    expect(at('safe', 400)).toEqual([1])
+    expect(at('safe', 1450)).toEqual([2])
+    expect(at('safe', 99999)).toEqual([8])
+    expect(at('flagged', 99999)).toEqual([4, 5])
+    expect(at('timeout', 99999)).toEqual([6, 7])
   })
 })

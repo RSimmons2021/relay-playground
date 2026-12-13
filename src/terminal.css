@@ -119,6 +119,46 @@
 .inspector .log button {
   font-size: 17px;
 }
+.inspector .sdk-code {
+  height: 155px;
+  overflow: auto;
+  margin: 0;
+  padding: 6px 0;
+  font:
+    15.5px/1.38 VT323,
+    Mono,
+    monospace;
+  scrollbar-color: var(--muted) transparent;
+  scrollbar-width: thin;
+}
+.inspector .sdk-line {
+  display: block;
+  padding: 0 18px 0 14px;
+  border-left: 2px solid transparent;
+  white-space: pre;
+  color: var(--muted);
+  transition:
+    background-color 160ms var(--ease-out),
+    color 160ms var(--ease-out),
+    border-color 160ms var(--ease-out);
+}
+.inspector .sdk-line i {
+  display: inline-block;
+  width: 18px;
+  font-style: normal;
+  color: var(--muted);
+  user-select: none;
+}
+.inspector .sdk-line[data-active='true'] {
+  color: var(--ink);
+  border-left-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 13%, transparent);
+}
+.dark .inspector .sdk-line[data-active='true'] {
+  color: var(--accent);
+  border-left-color: var(--phosphor);
+  background: color-mix(in srgb, var(--phosphor) 15%, transparent);
+}
 .inspector :focus-visible {
   outline-color: var(--ink);
   outline-offset: -2px;
@@ -132,9 +172,19 @@
     font-size: 14px;
   }
   .inspector .panel-head {
-    gap: 14px;
+    gap: 10px;
+    padding: 0 12px;
+  }
+  .inspector [role='tab'] {
+    gap: 5px;
+    white-space: nowrap;
   }
   .inspector .policy button {
     gap: 5px;
+  }
+}
+@media (max-width: 370px) {
+  .inspector [role='tab'] svg {
+    display: none;
   }
 }

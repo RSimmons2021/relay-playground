@@ -50,6 +50,7 @@ export function Player({
   reduced,
   duration,
   events,
+  timeline,
   expanded,
   onExpand,
 }: Playback & { expanded: boolean; onExpand: () => void }) {
@@ -121,23 +122,43 @@ export function Player({
         <span className="clock">
           {clock(ms)} <span>/ {clock(duration)}</span>
         </span>
-        <input
-          aria-label="Playback position"
-          type="range"
-          value={Math.round(ms)}
-          min={0}
-          max={duration}
-          step={1}
-          aria-valuetext={`${(ms / 1000).toFixed(1)} of ${(duration / 1000).toFixed(1)} seconds`}
-          style={{ backgroundSize: (ms / duration) * 100 + '% 4px, 100% 4px' }}
-          onKeyDown={(e) => {
-            if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) {
-              e.preventDefault()
-              send({ type: 'seek', value: ms + (['ArrowLeft', 'ArrowDown'].includes(e.key) ? -500 : 500) })
-            }
-          }}
-          onChange={(e) => send({ type: 'seek', value: e.target.valueAsNumber })}
-        />
+        <div className="scrubber">
+          <div className="scrubber-ticks" aria-hidden="true">
+            {timeline
+              .filter((e) => e.frame.type === 'check' || (e.frame.type === 'completed' && e.frame.code === 'timeout'))
+              .map(({ at, frame }) => {
+                const kind =
+                  frame.type === 'check' ? (frame.flagged ? 'flag' : 'pass') : 'timeout'
+                const ratio = duration > 0 ? at / duration : 0
+                return (
+                  <span
+                    key={`${at}-${kind}`}
+                    className="scrubber-tick"
+                    data-kind={kind}
+                    data-reached={ms >= at ? 'true' : 'false'}
+                    style={{ left: `calc(7px + (100% - 14px) * ${ratio})` }}
+                  />
+                )
+              })}
+          </div>
+          <input
+            aria-label="Playback position"
+            type="range"
+            value={Math.round(ms)}
+            min={0}
+            max={duration}
+            step={1}
+            aria-valuetext={`${(ms / 1000).toFixed(1)} of ${(duration / 1000).toFixed(1)} seconds`}
+            style={{ backgroundSize: (ms / duration) * 100 + '% 4px, 100% 4px' }}
+            onKeyDown={(e) => {
+              if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) {
+                e.preventDefault()
+                send({ type: 'seek', value: ms + (['ArrowLeft', 'ArrowDown'].includes(e.key) ? -500 : 500) })
+              }
+            }}
+            onChange={(e) => send({ type: 'seek', value: e.target.valueAsNumber })}
+          />
+        </div>
         <Select.Root value={String(speed)} onValueChange={(s) => send({ type: 'speed', value: Number(s) })}>
           <Select.Trigger className="speed" aria-label="Playback speed">
             <Select.Value />

@@ -8,6 +8,7 @@ import {
   CircleDashed,
   CircleX,
   Clock3,
+  Code2,
   Copy,
   Fingerprint,
   ListFilter,
@@ -198,8 +199,32 @@ function describe(frame: Frame) {
       return 'Stream ended · ' + frame.code
   }
 }
+export const sdkLines = [
+  'reply = client.events.check_stream(model_tokens(), session_id)',
+  'for text in reply:',
+  '    send_to_user(text)  # released batch only',
+  '',
+  'if reply.result.outcome == "flagged":',
+  '    show_withheld(reply.result.policies)',
+  'elif reply.result.outcome == "timeout":',
+  '    offer_retry()  # partial or empty prefix',
+  '# outcome == "finish": full reply verified',
+] as const
+
+export function activeSdkLines(events: { frame: Frame }[], stream: Projection): number[] {
+  if (stream.flags.length > 0 || stream.outcome === 'flagged') return [4, 5]
+  if (stream.outcome === 'timeout') return [6, 7]
+  if (stream.outcome === 'finish') return [8]
+  const last = events.at(-1)?.frame
+  if (!last || last.type === 'ready') return [0]
+  if (last.type === 'check' && !last.flagged) return [2]
+  return [1]
+}
+
 export function Inspector({ stream, events, send }: Playback) {
   const [tab, setTab] = useState('policies')
+  const highlighted = activeSdkLines(events, stream)
+  const outcomeLabel = stream.outcome ? `"${stream.outcome}"` : 'None'
   return (
     <Tabs.Root className="panel inspector" value={tab} onValueChange={setTab}>
       <Tabs.List aria-label="Inspector" className="panel-head">
@@ -210,6 +235,10 @@ export function Inspector({ stream, events, send }: Playback) {
         <Tabs.Trigger value="events">
           <ListFilter size={17} />
           Event log
+        </Tabs.Trigger>
+        <Tabs.Trigger value="sdk">
+          <Code2 size={17} />
+          SDK
         </Tabs.Trigger>
       </Tabs.List>
       <Tabs.Content value="policies">
@@ -239,6 +268,19 @@ export function Inspector({ stream, events, send }: Playback) {
             ))}
         </div>
         <div className="summary">Select an event to pause at that point.</div>
+      </Tabs.Content>
+      <Tabs.Content value="sdk">
+        <pre className="sdk-code" aria-label="White Circle Python SDK trace">
+          {sdkLines.map((line, idx) => (
+            <span key={idx} className="sdk-line" data-active={highlighted.includes(idx) ? 'true' : 'false'}>
+              <i aria-hidden="true">{idx + 1}</i>
+              {line || ' '}
+            </span>
+          ))}
+        </pre>
+        <div className="summary">
+          outcome={outcomeLabel} · flagged={stream.flags.length ? 'True' : 'False'} · released={stream.released}
+        </div>
       </Tabs.Content>
     </Tabs.Root>
   )
