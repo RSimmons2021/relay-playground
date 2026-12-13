@@ -8,9 +8,15 @@ Can a support engineer tell whether a plausible sentence is the end of a reply? 
 
 ## Interaction and visual decisions
 
-Use a single transport for the customer transcript, the policy inspector and a visual explanation of the handoff. A chat alone hides the decision. A raw event log alone hides the consequence. A three-stage flow above two aligned panels lets a reviewer compare both. The stream narrows at a central checkpoint. Its two sides illustrate the handoff, not token counts or measured latency. Icons and words carry status even without color, following the concern in [Halo issue 483](https://github.com/whitecircle/halo/issues/483).
+Use a single transport for the customer transcript, the policy inspector and a visual explanation of the handoff. A chat alone hides the decision. A raw event log alone hides the consequence. The whole viewport is a policy check. Two translucent panels keep the decision and the conversation in the same field of view. The stream narrows at a central checkpoint. Its two sides illustrate the handoff, not token counts or measured latency. Icons and words carry status even without color, following the concern in [Halo issue 483](https://github.com/whitecircle/halo/issues/483).
 
-Geist for text and Geist Mono for timestamps. Paper #f7f8fa, ink #171920, night #10111b, violet #ad95ff, mint #63e7cd. Keep motion inside the player and respect reduced motion. On narrow screens, put the transcript before diagnostics. Use native scrub controls, keyboard tabs, visible focus and a return path after an interruption. Reserve the live region for meaningful changes.
+Geist for text and Geist Mono for timestamps. Keep ink and controls neutral so color can describe the stream. Incoming glass droplets approach a fluted lens. Only a passing verdict starts an outgoing pulse. A previously released pool stays visible on interruption. The playhead drives displacement and color, so pause freezes the field and seeking restores it. Reduced motion uses a settled frame for each state. On narrow screens, put the transcript before diagnostics. Use native scrub controls, keyboard tabs, visible focus and a return path after an interruption. Reserve the live region for meaningful changes.
+
+## Edge-to-edge playback
+
+Keep the scenario selector and seek bar in reach while inspecting the flow. Expand the stream to hide the lower panels without losing the selected event or rule. Escape restores them. Keep all labels and verdicts in HTML so canvas support is optional. Avoid shader requirements and cap the drawing resolution for high-density screens.
+
+Ship in reviewable steps. Start with the motion model and tests, then the liquid surface, the player and focus controls, the glass layout and responsive panels, and the verified examples. Check the first release, both interruptions, scrubbing and stationary frames. Revisit the visual mapping if a viewer takes a droplet to mean a measured token count.
 
 ## Contract and trust
 
